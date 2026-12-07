@@ -1,2 +1,17 @@
+[project]
+name = "fixo"
+version = "1.0.0"
+description = "AI-powered SEO website fixing agent"
+requires-python = ">=3.12,<3.13"
+
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "anthropic",
+    "paramiko",
+    "python-multipart",
+    "httpx"
+]
+
 [tool.vercel]
 entrypoint = "fixo.server:app"
