@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixo · SEO fix agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f27; --mute:#6b7280; --line:#e5e7eb; --brand:#2563eb; --ok:#16a34a; --bad:#dc2626; --warn:#d97706; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 28px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:22px; letter-spacing:-.3px; }
+  header span { color:var(--mute); }
+  main { max-width:960px; margin:24px auto; padding:0 20px 80px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  label small { font-weight:400; color:var(--mute); }
+  input[type=text], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+  .drop { border:2px dashed var(--line); border-radius:10px; padding:18px; text-align:center; color:var(--mute); cursor:pointer; }
+  .drop.over { border-color:var(--brand); background:#eff6ff; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; cursor:pointer; background:var(--brand); color:#fff; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button.yes { background:var(--ok); } button.no { background:#fff; color:var(--bad); border:1px solid var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .err { color:var(--bad); margin-top:10px; }
+  .status { display:flex; align-items:center; gap:10px; }
+  .spin { width:16px; height:16px; border:3px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:s 1s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .log { font:12px/1.5 ui-monospace,Menlo,monospace; color:var(--mute); max-height:130px; overflow:auto; margin-top:10px; white-space:pre-wrap; }
+  .fix h3 { margin:0 0 4px; font-size:16px; }
+  .meta { color:var(--mute); font-size:13px; margin-bottom:8px; }
+  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600; margin-right:6px; background:#eef2ff; color:#3730a3; }
+  .pill.critical,.pill.high { background:#fee2e2; color:#991b1b; } .pill.medium { background:#fef3c7; color:#92400e; } .pill.low { background:#e0f2fe; color:#075985; }
+  .pill.applied { background:#dcfce7; color:#166534; } .pill.rejected { background:#f3f4f6; color:#4b5563; } .pill.failed { background:#fee2e2; color:#991b1b; }
+  pre.diff { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; font:12px/1.5 ui-monospace,Menlo,monospace; max-height:320px; }
+  .add { color:#86efac; } .del { color:#fca5a5; } .hunk { color:#93c5fd; }
+  .note { border-left:4px solid var(--warn); }
+  .summary { white-space:pre-wrap; }
+  .hide { display:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0 14px; }
+  select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+</style>
+</head>
+<body>
+<header><h1>Fixo</h1><span>Give it an SEO audit. It finds the code to fix. You say Yes.</span></header>
+<main>
+  <section id="form" class="card">
+    <h3 style="margin:0 0 4px">1. Connect to the website</h3>
+    <div class="meta">Use the hosting login for the site (cPanel/hPanel FTP or SFTP account). It is used for this session only and never saved.</div>
+    <div id="localrow" class="hide">
+      <label><input type="checkbox" id="uselocal"> Use a folder on this computer instead</label>
+      <input id="project" type="text" placeholder="/path/to/your/website" class="hide">
+    </div>
+    <div id="remotefields">
+      <div class="grid">
+        <div><label for="protocol">Connection type</label>
+          <select id="protocol"><option value="sftp">SFTP (recommended)</option><option value="ftps">FTPS (encrypted FTP)</option><option value="ftp">FTP (not encrypted)</option></select></div>
+        <div><label for="host">Server address</label><input id="host" type="text" placeholder="ftp.example.com"></div>
+        <div><label for="port">Port <small>(blank = default)</small></label><input id="port" type="text" placeholder="22 / 21"></div>
+        <div><label for="user">Username</label><input id="user" type="text" autocomplete="off"></div>
+        <div><label for="password">Password</label><input id="password" type="password" autocomplete="new-password"></div>
+        <div><label for="root">Site folder on the server</label><input id="root" type="text" value="/" placeholder="/public_html"></div>
+      </div>
+    </div>
+
+    <h3 style="margin:22px 0 0">2. Give Fixo the audit</h3>
+
+    <label>SEO audit PDF <small>(optional)</small></label>
+    <div id="drop" class="drop">Drop the audit PDF here, or click to choose<input id="pdf" type="file" accept="application/pdf" class="hide"></div>
+    <div id="pdfname" class="meta"></div>
+
+    <label for="text">Or paste audit text <small>(optional)</small></label>
+    <textarea id="text" placeholder="Paste findings from any audit tool..."></textarea>
+
+    <label for="instr">Or just tell Fixo in plain English <small>(optional)</small></label>
+    <textarea id="instr" placeholder="e.g. Add a meta description to the pricing page and alt text to all product images."></textarea>
+
+    <div class="row" style="margin-top:16px"><button id="go">Find the fixes</button></div>
+    <div id="formerr" class="err"></div>
+  </section>
+
+  <section id="progress" class="card hide">
+    <div class="status"><div id="spin" class="spin"></div><strong id="statustext">Working...</strong></div>
+    <div id="log" class="log"></div>
+  </section>
+
+  <section id="results" class="hide">
+    <div class="card" id="summarycard">
+      <div class="row" style="justify-content:space-between">
+        <strong id="counts"></strong>
+        <div class="row"><button id="approveall" class="yes">Yes to all pending</button><button id="again" class="ghost">New audit</button></div>
+      </div>
+      <p id="summary" class="summary"></p>
+    </div>
+    <div id="fixes"></div>
+    <div id="notes"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let jobId = null, timer = null, pdfFile = null;
+fetch('/api/config').then(r => r.json()).then(c => {
+  if (!c.allow_local) return;
+  $('localrow').classList.remove('hide');
+  $('project').value = c.default_project || '';
+  $('uselocal').onchange = () => {
+    $('project').classList.toggle('hide', !$('uselocal').checked);
+    $('remotefields').classList.toggle('hide', $('uselocal').checked);
+  };
+});
+
+const drop = $('drop'), pdf = $('pdf');
+drop.onclick = () => pdf.click();
+pdf.onchange = () => setPdf(pdf.files[0]);
+['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => setPdf(ev.dataTransfer.files[0]));
+function setPdf(f) { pdfFile = f || null; $('pdfname').textContent = f ? 'Selected: ' + f.name : ''; }
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function colorDiff(d) {
+  return d.split('\n').map(l => {
+    const c = l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'del' : l.startsWith('@@') ? 'hunk' : '';
+    return `<span class="${c}">${esc(l)}</span>`;
+  }).join('\n');
+}
+
+$('go').onclick = async () => {
+  $('formerr').textContent = '';
+  const fd = new FormData();
+  const local = $('uselocal') && $('uselocal').checked;
+  fd.append('source', local ? 'folder' : 'server');
+  fd.append('project', $('project').value);
+  fd.append('protocol', $('protocol').value);
+  fd.append('host', $('host').value);
+  fd.append('port', $('port').value);
+  fd.append('user', $('user').value);
+  fd.append('password', $('password').value);
+  fd.append('remote_root', $('root').value);
+  fd.append('text', $('text').value);
+  fd.append('instructions', $('instr').value);
+  if (pdfFile) fd.append('pdf', pdfFile);
+  $('go').disabled = true;
+  try {
+    const r = await fetch('/api/jobs', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || 'Something went wrong');
+    $('password').value = '';
+    jobId = j.id;
+    $('form').classList.add('hide'); $('progress').classList.remove('hide'); $('results').classList.add('hide');
+    poll(); timer = setInterval(poll, 1500);
+  } catch (e) { $('formerr').textContent = e.message; }
+  $('go').disabled = false;
+};
+
+$('again').onclick = () => { clearInterval(timer); if (jobId) fetch(`/api/jobs/${jobId}`, { method: 'DELETE' }); jobId = null;$('form').classList.remove('hide'); $('progress').classList.add('hide'); $('results').classList.add('hide'); };
+$('approveall').onclick = async () => { await fetch(`/api/jobs/${jobId}/approve-all`, { method: 'POST' }); poll(); };
+
+async function decide(id, decision) {
+  await fetch(`/api/jobs/${jobId}/fixes/${id}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ decision }) });
+  poll();
+}
+window.decide = decide;
+
+async function poll() {
+  const r = await fetch(`/api/jobs/${jobId}`);
+  if (!r.ok) return;
+  render(await r.json());
+}
+
+function render(j) {
+  const working = j.status === 'working';
+  $('progress').classList.toggle('hide', !(working || j.status === 'error'));
+  $('spin').classList.toggle('hide', !working);
+  $('statustext').textContent = working ? `Reading the audit and exploring the code... (${j.proposals.length} fixes found so far)` : (j.status === 'error' ? 'Something went wrong' : '');
+  $('log').textContent = j.logs.slice(-12).join('\n') + (j.error ? '\n\n' + j.error : '');
+  if (!working) clearInterval(timer);
+  $('results').classList.toggle('hide', j.proposals.length === 0 && j.notes.length === 0 && working);
+  if (j.status === 'error' && !j.proposals.length) { $('results').classList.add('hide'); return; }
+
+  const pend = j.proposals.filter(p => p.status === 'pending').length;
+  const done = j.proposals.filter(p => p.status === 'applied').length;
+  $('counts').textContent = `${j.proposals.length} proposed fixes · ${done} applied · ${pend} waiting for your Yes`;
+  $('summary').textContent = j.summary || '';
+  $('approveall').disabled = pend === 0 || working;
+
+  $('fixes').innerHTML = j.proposals.map(p => `
+    <div class="card fix">
+      <h3>${esc(p.title)}</h3>
+      <div class="meta"><span class="pill ${p.severity}">${p.severity}</span><span class="pill ${p.status}">${p.status}</span>
+        <code>${esc(p.file)}</code> · ${esc(p.issue_id)} · ${p.action === 'create' ? 'new file' : 'edit'}</div>
+      <div><strong>Audit said:</strong> ${esc(p.audit_finding)}</div>
+      <div style="margin:6px 0 10px"><strong>Why this fixes it:</strong> ${esc(p.explanation)}</div>
+      <pre class="diff">${colorDiff(p.diff)}</pre>
+      ${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}
+      <div class="row" style="margin-top:10px">
+        ${p.status === 'pending' || p.status === 'failed' ? `<button class="yes" onclick="decide('${p.id}','yes')">Yes, apply this fix</button><button class="no" onclick="decide('${p.id}','no')">No, skip</button>` : ''}
+        ${p.status === 'applied' ? `<button class="ghost" onclick="decide('${p.id}','undo')">Undo</button>` : ''}
+        ${p.status === 'rejected' ? `<button class="ghost" onclick="decide('${p.id}','yes')">Changed my mind: apply</button>` : ''}
+      </div>
+    </div>`).join('');
+
+  $('notes').innerHTML = j.notes.length ? `<h3>Can't be fixed in this code</h3>` + j.notes.map(n =>
+    `<div class="card note"><strong>${esc(n.title)}</strong> <span class="meta">${esc(n.issue_id)}</span><div>${esc(n.reason)}</div></div>`).join('') : '';
+}
+</script>
+</body>
+</html>
