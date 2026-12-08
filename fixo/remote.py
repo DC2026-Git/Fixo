@@ -7,6 +7,12 @@ one job and held in memory only; they are never written to disk or returned by t
 from __future__ import annotations
 
 import ftplib
+import time
+import os
+import base64
+import hashlib
+import hmac
+import ssl
 import ipaddress
 import posixpath
 import socket
@@ -15,22 +21,25 @@ from pathlib import Path
 
 from .workspace import SKIP_DIRS, TEXT_EXTS, TEXT_NAMES
 
-MAX_FILES = 3000
+MAX_FILES = 300
 MAX_FILE_BYTES = 400_000
-MAX_TOTAL_BYTES = 60_000_000
+MAX_TOTAL_BYTES = 10_000_000
+MAX_DIRS = 120
+MAX_ENTRIES = 12000
+PULL_SECONDS = 90
 # Large or generated folders that never hold SEO-relevant source.
 REMOTE_SKIP_DIRS = SKIP_DIRS | {
-    "wp-admin", "wp-includes", "uploads", "upgrade", "backup", "backups", "logs", "log",
+    "plugins", "mu-plugins", "languages", "wp-admin", "wp-includes", "uploads", "upgrade", "backup", "backups", "logs", "log",
     "tmp", "temp", "cgi-bin", "stats", ".well-known", "node_modules", "cache", "wflogs",
 }
-PROTOCOLS = {"sftp": 22, "ftps": 21, "ftp": 21}
+PROTOCOLS = {"sftp": 22}
 
 
 class RemoteError(Exception):
     pass
 
 
-def check_host(host: str) -> None:
+def check_host(host: str) -> str:
     """Refuse private/loopback/link-local targets so a hosted Fixo can't be used to probe the
     organization's internal network or cloud metadata endpoints."""
     host = (host or "").strip()
@@ -42,22 +51,28 @@ def check_host(host: str) -> None:
         raise RemoteError(f"Could not find the server '{host}'. Check the address.")
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        if not ip.is_global or ip.is_multicast:
             raise RemoteError("That address points to a private network, which Fixo does not connect to.")
 
+    return infos[0][4][0]
 
 def _wanted(name: str) -> bool:
+    if name.lower().startswith((".", "wp-config", "config", "credentials", "secrets", "database")) and name != ".htaccess":
+        return False
     ext = Path(name).suffix.lower()
     return ext in TEXT_EXTS or name in TEXT_NAMES
 
 
 class _Sftp:
-    def __init__(self, host, port, user, password, key_text):
+    def __init__(self, host, port, user, password, key_text, fingerprint):
         import io
         import paramiko
 
-        self._sock = paramiko.Transport((host, port))
-        self._sock.banner_timeout = 20
+        sock = socket.create_connection((host, port), timeout=12)
+        self._sock = paramiko.Transport(sock)
+        self._sock.banner_timeout = 12
+        self._sock.auth_timeout = 15
+        self._sock.channel_timeout = 12
         try:
             pkey = None
             if key_text.strip():
@@ -69,21 +84,29 @@ class _Sftp:
                         continue
                 if pkey is None:
                     raise RemoteError("Could not read that private key.")
-            self._sock.connect(username=user, password=password or None, pkey=pkey)
+            self._sock.start_client(timeout=15)
+            actual = "SHA256:" + base64.b64encode(hashlib.sha256(self._sock.get_remote_server_key().asbytes()).digest()).decode().rstrip("=")
+            if not fingerprint or not hmac.compare_digest(actual, fingerprint.strip()):
+                raise RemoteError("SFTP host fingerprint missing or mismatched. Obtain the trusted SHA256 fingerprint from your hosting provider.")
+            if pkey:
+                self._sock.auth_publickey(user, pkey)
+            else:
+                self._sock.auth_password(user, password)
             self.c = paramiko.SFTPClient.from_transport(self._sock)
-            self.c.get_channel().settimeout(30)
+            self.c.get_channel().settimeout(12)
         except RemoteError:
+            self._sock.close()
             raise
         except Exception as e:
             self._sock.close()
             raise RemoteError(f"Could not log in over SFTP: {e}")
 
     def listdir(self, path):
-        return [(a.filename, stat.S_ISDIR(a.st_mode), a.st_size or 0) for a in self.c.listdir_attr(path)]
+        return ((a.filename, stat.S_ISDIR(a.st_mode), a.st_size or 0) for a in self.c.listdir_iter(path, read_aheads=20) if stat.S_ISDIR(a.st_mode) or stat.S_ISREG(a.st_mode))
 
     def read(self, path):
         with self.c.open(path, "rb") as f:
-            return f.read()
+            return f.read(MAX_FILE_BYTES + 1)
 
     def write(self, path, data: bytes):
         with self.c.open(path, "wb") as f:
@@ -117,7 +140,7 @@ class _Sftp:
 class _Ftp:
     def __init__(self, host, port, user, password, secure: bool):
         try:
-            self.c = ftplib.FTP_TLS(timeout=30) if secure else ftplib.FTP(timeout=30)
+            self.c = ftplib.FTP_TLS(timeout=12, context=ssl.create_default_context()) if secure else ftplib.FTP(timeout=30)
             self.c.connect(host, port)
             self.c.login(user, password)
             if secure:
@@ -189,58 +212,79 @@ class _Ftp:
 
 class RemoteSite:
     def __init__(self, protocol: str, host: str, user: str, password: str = "", port: int = 0,
-                 remote_root: str = "/", private_key: str = ""):
+                 remote_root: str = "/", private_key: str = "", fingerprint: str = ""):
         protocol = (protocol or "sftp").lower()
         if protocol not in PROTOCOLS:
-            raise RemoteError("Connection type must be SFTP, FTPS or FTP.")
+            raise RemoteError("Only verified SFTP is supported.")
         if not user:
             raise RemoteError("Enter the username.")
         if not (password or private_key.strip()):
             raise RemoteError("Enter the password (or an SFTP private key).")
         self.protocol, self.host = protocol, host.strip()
         port = int(port or PROTOCOLS[protocol])
-        check_host(self.host)
+        ip = check_host(self.host)
+        if port not in {int(x) for x in os.environ.get("FIXO_SFTP_PORTS", "22,65002").split(",")}:
+            raise RemoteError("SFTP port not allowed. Default ports: 22, 65002.")
         self.root = "/" + (remote_root or "/").strip().strip("/")
+        if self.root == "/" or ".." in self.root.split("/"):
+            raise RemoteError("Enter the exact website folder, not the account root.")
         if protocol == "sftp":
-            self.conn = _Sftp(self.host, port, user, password, private_key)
+            self.conn = _Sftp(ip, port, user, password, private_key, fingerprint)
         else:
             self.conn = _Ftp(self.host, port, user, password, secure=(protocol == "ftps"))
-        try:
-            self.conn.listdir(self.root)
-        except Exception as e:
-            self.conn.close()
-            raise RemoteError(f"Logged in, but could not open the folder '{self.root}': {e}")
+
 
     def _full(self, rel: str) -> str:
-        return posixpath.normpath(posixpath.join(self.root, rel))
+        if rel and (rel.startswith('/') or '\\' in rel or any(x in ('', '.', '..') for x in rel.split('/'))):
+            raise RemoteError("Invalid remote path.")
+        return posixpath.join(self.root, rel)
 
-    def pull(self, local_dir: Path) -> dict:
-        """Copy the site's text/code files down. Returns counts so the UI can say what was skipped."""
-        files = total = skipped = 0
+    def pull(self, local_dir: Path, progress=lambda message: None, cancelled=lambda: False) -> dict:
+        files = total = skipped = dirs = entries = 0
         stack = [""]
+        deadline = time.monotonic() + PULL_SECONDS
+        def guard():
+            if cancelled():
+                raise RemoteError("Audit cancelled.")
+            if time.monotonic() > deadline:
+                raise RemoteError("Download time budget exceeded. Choose a smaller website folder or theme.")
         while stack:
+            guard()
             rel_dir = stack.pop()
-            for name, is_dir, size in sorted(self.conn.listdir(self._full(rel_dir) if rel_dir else self.root)):
+            dirs += 1
+            if dirs > MAX_DIRS:
+                raise RemoteError("Too many directories. Choose a smaller website folder.")
+            progress(f"Scanning directory {dirs}; {files} files copied")
+            for name, is_dir, size in self.conn.listdir(self._full(rel_dir)):
+                guard()
+                entries += 1
+                if entries > MAX_ENTRIES:
+                    raise RemoteError("Too many directory entries. Choose a smaller website folder.")
+                if not name or name in ('.', '..') or any(c in name for c in ('/', '\\', '\x00', '\r', '\n')):
+                    raise RemoteError("Invalid remote filename.")
                 rel = posixpath.join(rel_dir, name) if rel_dir else name
                 if is_dir:
-                    if name not in REMOTE_SKIP_DIRS and not (name.startswith(".") and name != ".github"):
+                    if name not in REMOTE_SKIP_DIRS and not name.startswith('.'):
                         stack.append(rel)
                     continue
                 if not _wanted(name) or size > MAX_FILE_BYTES:
                     skipped += 1
                     continue
                 if files >= MAX_FILES or total + size > MAX_TOTAL_BYTES:
-                    raise RemoteError(
-                        "This site is too large to analyze in one go. Point 'Site folder on the server' "
-                        "at the folder that holds the website's code (for example the theme folder).")
+                    raise RemoteError("Website exceeds scan limits. Choose a smaller website folder or theme.")
                 data = self.conn.read(self._full(rel))
+                guard()
+                if len(data) > MAX_FILE_BYTES or total + len(data) > MAX_TOTAL_BYTES:
+                    raise RemoteError("Download size limit exceeded.")
                 dest = local_dir / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
                 files += 1
                 total += len(data)
-        if files == 0:
-            raise RemoteError(f"No website code files were found in '{self.root}'. Check the folder path.")
+                if files % 10 == 0:
+                    progress(f"Downloaded {files} files ({total // 1024} KB)")
+        if not files:
+            raise RemoteError("No eligible website source files found. Check the website folder.")
         return {"files": files, "skipped": skipped}
 
     def push(self, rel: str, data: bytes) -> None:

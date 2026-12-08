@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fixo · Digital Catalyst</title>
-
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Digital Catalyst logo colours only, on white:
    teal #00A2A7 (actions), green #70BE49 (done / after), orange #F7963E (needs a human),
@@ -113,22 +113,256 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:6px 20px 44px}
 <body>
 <header class="top"><div class="stripe"></div><div class="bar">
   <a class="logo" href="https://digitalcatalyst.in/" target="_blank" rel="noopener" aria-label="Digital Catalyst"><img src="data:image/webp;base64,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" alt="Digital Catalyst, augmenting growth" width="122" height="52"></a>
-  <button id="again" class="outline" type="button">New audit</button>
+  <button id="again" class="outline">New audit</button>
 </div></header>
 
-<section class="hero"><h1>Fix<span>o</span></h1><p>Analyze first. Review changes. Deploy separately.</p><div class="steps"><span class="now"><b>1</b>Audit</span><span><b>2</b>Review</span><span><b>3</b>Source patch</span></div></section>
-<main><form id="audit" class="card"><h2>1. Enter your website URL</h2><p class="sub">Read-only scan of one public HTML page. No hosting login required. Use the final URL without query parameters.</p><label for="url">Website URL</label><input id="url" type="url" required placeholder="https://example.com/"><label for="report">SEO audit or instructions (optional)</label><textarea id="report" maxlength="20000" placeholder="Paste your SEO audit findings here. For PDFs, copy the text first."></textarea><label><input type="checkbox" id="ai" style="width:auto;min-height:0" disabled> Include optional Gemini recommendations</label><p class="sub" id="aiinfo">Only detected issue IDs and counts are sent to Gemini. Your URL, source and audit text are not sent.</p><div class="go"><button id="scan">Analyze website</button><span id="status" role="status"></span></div></form>
-<section id="results" class="card hide"><h2>2. Review SEO findings</h2><p class="sub">Raw HTML checks only, not a full crawl, JavaScript-rendered audit or ranking score.</p><p id="metadata" style="white-space:pre-wrap"></p><div id="findings"></div><h3>Original audit reference</h3><p class="sub">Your supplied text is retained for manual comparison, not interpreted automatically.</p><pre id="reference" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><h3>Optional AI recommendations</h3><p id="advice" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="saveaudit" type="button" class="outline">Download audit JSON</button></section>
-<section id="implementation" class="card hide"><h2>3. Prepare a source-code patch</h2><p class="sub">Only when ready to implement: upload one static HTML source file from your authorized repository or staging copy. Fixo never writes to production. No SFTP or GitHub token needed.</p><form id="patchform"><label for="source">Original HTML file</label><input type="file" id="source" accept=".html,.htm" required><label for="title">New title (optional)</label><input id="title" maxlength="120"><label for="description">New meta description (optional)</label><textarea id="description" maxlength="320"></textarea><div class="go"><button id="preview">Preview changes</button><span id="patchstatus" role="status"></span></div></form><div id="patchresult" class="hide"><h3>Review exact changes</h3><pre id="diff" class="diff" style="white-space:pre-wrap;padding:12px"></pre><p class="sub">Check the source file version before manually applying. Test on staging or a GitHub branch; merge only after review.</p><label><input type="checkbox" id="approve" style="width:auto;min-height:0"> I reviewed this exact diff and authorize downloading it.</label><button id="download" disabled>Download proposed HTML</button> <button id="downloadDiff" disabled class="outline">Download diff</button> <button id="reject" class="no">Reject</button></div></section></main><footer>Fixo by Digital Catalyst · Read-only analysis and reviewable patches</footer>
+<section class="hero">
+  <h1>Fix<span>o</span></h1>
+  <p>From audit to fix, with your approval.</p>
+  <div class="steps" id="steps"></div>
+</section>
+
+<main>
+  <!-- Steps 1 and 2: the form -->
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <div class="head"><div class="num">1</div><div class="grow"><h2>Connect your site</h2>
+        <p class="sub">Use the site's hosting login (cPanel or hPanel SFTP). Select one HTML file per audit. Hosting passwords are not retained.</p></div></div>
+      <div id="localrow" class="hide">
+        <label><input type="checkbox" id="uselocal" style="width:auto;min-height:0;margin-right:8px">Use a folder on this computer instead</label>
+        <input id="project" type="text" placeholder="/path/to/your/website" class="hide">
+      </div>
+      <div id="remotefields" class="grid">
+        <div><label for="protocol">Connection type</label>
+          <select id="protocol"><option value="sftp">SFTP (recommended)</option></select></div>
+        <div><label for="host">Server address</label><input id="host" type="text" placeholder="ftp.example.com"></div>
+        <div><label for="port">Port <small>(blank = default)</small></label><input id="port" type="text" inputmode="numeric" placeholder="22 / 65002"></div>
+        <div><label for="user">Username</label><input id="user" type="text" autocomplete="off"></div>
+        <div><label for="password">Password</label><input id="password" type="password" autocomplete="new-password"></div>
+        <div><label for="root">Site folder</label><input id="root" type="text" placeholder="/public_html"></div>
+      <div><label for="fingerprint">Trusted SSH fingerprint</label><input id="fingerprint" placeholder="SHA256:…"><small>Get this from your hosting provider.</small></div>
+      </div>
+      <label for="file_path">HTML file to analyze (relative to site folder)</label><input id="file_path" value="index.html" required placeholder="pages/pricing.html"><p class="sub">Only this file is retrieved. PHP, CMS and other changes require manual implementation.</p>
+    </section>
+
+    <section class="card">
+      <div class="head"><div class="num">2</div><div class="grow"><h2>Give Fixo the audit</h2>
+        <p class="sub">Use any one of these, or combine them.</p></div></div>
+      <label>Audit PDF</label>
+      <div id="drop" class="drop" tabindex="0" role="button"><b>Drop the audit PDF here</b> or click to choose</div>
+      <input id="pdf" type="file" accept="application/pdf" class="hide">
+      <div class="two">
+        <div><label for="text">Or paste audit text</label><textarea id="text" placeholder="Paste findings from Semrush, Ahrefs, Screaming Frog…"></textarea></div>
+        <div><label for="instr">Or tell Fixo in plain English</label><textarea id="instr" placeholder="e.g. Add a meta description to the pricing page."></textarea></div>
+      </div>
+      <label><input id="consent" type="checkbox" required style="width:auto;min-height:0"> I am authorized to send the audit and selected page text to Gemini. No confidential content.</label><p class="sub">PDF: maximum 1 MB and 10 pages. Free Gemini may use submitted data to improve products.</p><div class="go"><button id="go" type="submit">Find the fixes</button><span id="formerr" class="err"></span></div>
+    </section>
+  </form>
+
+  <!-- Done steps, folded to one line each -->
+  <div id="donesteps" class="hide">
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="connline" style="font-size:16px"></h2><p class="sub" id="connsub">Login kept for this audit only</p></div></div></section>
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="audline" style="font-size:16px"></h2><p class="sub" id="audsub"></p></div></div></section>
+  </div>
+
+  <!-- Working -->
+  <section id="progress" class="card hide">
+    <div class="working"><div id="spin" class="spin"></div><div class="grow"><h2 id="statustext" style="font-size:18px">Working…</h2><p class="sub" id="statussub"></p></div></div>
+    <details><summary>Show details</summary><div id="log" class="log"></div></details>
+  </section>
+
+  <!-- Step 3 -->
+  <section id="results" class="card hide">
+    <div class="rhead">
+      <div><h2 id="counts"></h2><p class="sub">Review the diff and download the original backup before applying. Undo requires the original proposal and unchanged file.</p></div>
+      
+    </div>
+    <p id="summary" class="summary"></p>
+    <div id="fixes"></div>
+  </section>
+
+  <section id="notes" class="card human hide"></section>
+</main>
+
+<footer>Fixo by Digital Catalyst · Download and retain your original file before applying changes.</footer>
+
+<dialog id="credentialDialog" style="border:1px solid #ddd;border-radius:14px;padding:24px;max-width:90vw"><form method="dialog"><h2>Confirm hosting access</h2><label for="againPassword">SFTP password</label><input type="password" id="againPassword" autocomplete="new-password" required><div class="go"><button value="confirm">Confirm</button><button value="cancel" class="no" formnovalidate>Cancel</button></div></form></dialog>
 <script>
-const $=id=>document.getElementById(id); let result=null,patch=null,epoch=0;
-async function request(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(75000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'Request failed (HTTP '+r.status+')');return j;}
-function save(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-function resetPatch(){patch=null;$('patchresult').classList.add('hide');$('approve').checked=false;$('download').disabled=true;$('downloadDiff').disabled=true;}
-fetch('/api/config').then(r=>r.json()).then(c=>{$('ai').disabled=!c.ai_available;if(!c.ai_available)$('aiinfo').textContent+=' AI is disabled until GEMINI_API_KEY is configured.'}).catch(()=>{});
-$('audit').onsubmit=async e=>{e.preventDefault();const id=++epoch;patchEpoch++;result=null;resetPatch();$('results').classList.add('hide');$('implementation').classList.add('hide');$('scan').disabled=true;$('status').textContent='Fetching public page and checking SEO…';try{const j=await request('/api/audit',{url:$('url').value,audit_text:$('report').value,use_ai:$('ai').checked});if(id!==epoch)return;result=j;$('metadata').textContent='Title: '+(j.title||'(missing)')+'\nDescription: '+(j.description||'(missing)')+'\nImages: '+j.counts.images+' · H1: '+j.counts.h1;$('findings').replaceChildren();for(const f of j.findings){const div=document.createElement('div');div.className='fix';const h=document.createElement('h3');h.textContent=f.title;const p=document.createElement('p');p.textContent=f.recommendation;div.append(h,p);$('findings').append(div);}if(!j.findings.length)$('findings').textContent='No issues detected by these limited checks.';$('reference').textContent=j.audit_text||'No audit supplied.';$('advice').textContent=j.ai||j.ai_error||'AI not requested.';$('results').classList.remove('hide');$('implementation').classList.remove('hide');$('status').textContent='Scan complete.';}catch(e){if(id===epoch)$('status').textContent=e.message;}finally{if(id===epoch)$('scan').disabled=false;}};
-$('saveaudit').onclick=()=>{if(result)save('fixo-audit.json',JSON.stringify(result,null,2),'application/json');};
-let patchEpoch=0;for(const id of ['source','title','description'])$(id).addEventListener('input',()=>{patchEpoch++;resetPatch();});
-$('patchform').onsubmit=async e=>{e.preventDefault();resetPatch();const id=++patchEpoch;const file=$('source').files[0];if(!file||file.size>400000){$('patchstatus').textContent='Select HTML under 400 KB.';return;}$('preview').disabled=true;$('patchstatus').textContent='Preparing diff…';try{const j=await request('/api/patch',{source:new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()),title:$('title').value,description:$('description').value});if(id!==patchEpoch)return;patch=j;$('diff').textContent=(j.diff||'No changes.')+'\n\nOriginal SHA-256: '+j.original_sha256;$('patchresult').classList.remove('hide');$('patchstatus').textContent='Review required.';}catch(e){if(id===patchEpoch)$('patchstatus').textContent=e.message;}finally{$('preview').disabled=false;}};
-$('approve').onchange=()=>{$('download').disabled=$('downloadDiff').disabled=!patch||!patch.diff||!$('approve').checked;};$('download').onclick=()=>{if(patch&&$('approve').checked)save('proposed.html',patch.html,'text/plain');};$('downloadDiff').onclick=()=>{if(patch&&$('approve').checked)save('fixo.patch',patch.diff,'text/plain');};$('reject').onclick=()=>{patchEpoch++;resetPatch();$('patchstatus').textContent='Proposal rejected.';};$('again').onclick=()=>{epoch++;patchEpoch++;result=null;resetPatch();$('audit').reset();$('patchform').reset();$('results').classList.add('hide');$('implementation').classList.add('hide');$('scan').disabled=false;$('status').textContent='';$('patchstatus').textContent='';window.scrollTo(0,0);};
-</script></body></html>
+{
+const $ = id => document.getElementById(id);
+let jobId = null, timer = null, pdfFile = null, stage = 'form', lastJob = null;
+const open = new Set();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setStage(s) {
+  stage = s;
+  const labels = ['Connect your site', 'Give Fixo the audit', 'Review the fixes'];
+  const cur = s === 'form' ? 0 : 2;
+  $('steps').innerHTML = labels.map((l, i) => i < cur || (s === 'done')
+    ? `<span class="done"><b>✓</b>${l}</span>`
+    : `<span class="${i === cur ? 'now' : ''}"><b>${i + 1}</b>${l}</span>`).join('');
+  $('form').classList.toggle('hide', s !== 'form');
+  $('donesteps').classList.toggle('hide', s === 'form');
+  if (s === 'form') { $('progress').classList.add('hide'); $('results').classList.add('hide'); $('notes').classList.add('hide'); }
+}
+setStage('form');
+
+fetch('/api/config').then(r => r.json()).then(c => {
+  if (!c.allow_local) return;
+  $('localrow').classList.remove('hide');
+  $('project').value = c.default_project || '';
+  $('uselocal').onchange = () => {
+    $('project').classList.toggle('hide', !$('uselocal').checked);
+    $('remotefields').classList.toggle('hide', $('uselocal').checked);
+  };
+}).catch(() => {});
+
+const drop = $('drop'), pdf = $('pdf');
+drop.onclick = () => pdf.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pdf.click(); } };
+pdf.onchange = () => setPdf(pdf.files[0]);
+['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => setPdf(ev.dataTransfer.files[0]));
+function setPdf(f) {
+  pdfFile = f || null;
+  drop.classList.toggle('has', !!f);
+  drop.innerHTML = f ? `<b>${esc(f.name)}</b> · ${(f.size / 1048576).toFixed(1)} MB · click to change` : '<b>Drop the audit PDF here</b> or click to choose';
+}
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  $('formerr').textContent = '';
+  const fd = new FormData();
+  const local = $('uselocal').checked;
+  fd.append('source', local ? 'folder' : 'server');
+  fd.append('project', $('project').value);
+  fd.append('protocol', $('protocol').value);
+  fd.append('host', $('host').value);
+  fd.append('port', $('port').value);
+  fd.append('user', $('user').value);
+  fd.append('password', $('password').value);
+  fd.append('remote_root', $('root').value);
+   fd.append('fingerprint', $('fingerprint').value);
+  fd.append('text', $('text').value);
+  fd.append('instructions', $('instr').value);
+  fd.append('file_path', $('file_path').value);
+  fd.append('consent', $('consent').checked ? 'yes' : '');
+  if (pdfFile) fd.append('pdf', pdfFile);
+  $('go').disabled = true; $('go').textContent = 'Connecting + analyzing…'; $('formerr').textContent = 'Retrieving one file and requesting Gemini recommendations…'; $('again').disabled = true;
+  try {
+    const r = await fetch('/api/jobs', { method: 'POST', headers:{'X-Fixo-Request':'1'}, body: fd, signal: AbortSignal.timeout(150000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Check the required fields and try again.');
+    $('password').value = '';
+    jobId = j.id;
+    $('connsub').textContent = local ? 'Folder on this computer' : 'SFTP disconnected; re-enter password to apply';
+    $('connline').textContent = local ? `Using folder ${$('project').value}` : `Connecting to ${$('host').value.trim()}`;
+    const parts = [pdfFile && pdfFile.name, $('text').value.trim() && 'pasted audit text'].filter(Boolean);
+    $('audline').textContent = parts.length ? `Audit added: ${parts.join(' + ')}` : 'Audit added';
+    const note = $('instr').value.trim();
+    $('audsub').textContent = note ? `Your note: "${note.length > 90 ? note.slice(0, 90) + '…' : note}"` : 'Fixo is matching each finding to the site code';
+    open.clear();
+    setStage('review');
+    $('progress').classList.remove('hide');
+    lastJob = j; render(j); $('formerr').textContent = '';
+  } catch (e) { $('formerr').textContent = e.message; } finally { $('password').value = ''; }
+  $('go').disabled = false; $('again').disabled = false; $('go').textContent = 'Find the fixes';
+};
+
+$('again').onclick = () => {
+  clearInterval(timer);
+  $('password').value = ''; $('consent').checked = false;
+  jobId = null; lastJob = null;
+  setStage('form'); window.scrollTo({ top: 0 });
+};
+let deciding = false;
+async function askPassword() {
+  const d = $('credentialDialog'), field = $('againPassword');
+  field.value = ''; d.returnValue = ''; d.showModal();
+  return new Promise(resolve => d.addEventListener('close', () => {const value = d.returnValue === 'confirm' ? field.value : ''; field.value = ''; resolve(value);}, {once:true}));
+}
+async function decide(id, decision, btn) {
+  if (deciding || !lastJob) return;
+  const p = lastJob.proposals.find(p => p.id === id);
+  if (!p) return;
+  if (decision === 'no') {p.status='rejected'; render(lastJob); return;}
+  deciding = true; $('again').disabled = true; if (btn) btn.disabled = true;
+  try {
+    if (decision === 'yes') {
+      if (!open.has(id)) {open.add(id); render(lastJob); throw new Error('Review the expanded code diff, then click Yes again.');}
+      const r = await fetch('/api/backup', {method:'POST',headers:{'Content-Type':'application/json','X-Fixo-Request':'1'},body:JSON.stringify({token:p.token})});
+      if (!r.ok) throw new Error('Backup download failed. Start a new audit.');
+      const url=URL.createObjectURL(await r.blob()), a=document.createElement('a'); a.href=url; a.download='fixo-original-'+p.file.split('/').pop(); a.click(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+      if (!confirm('Confirm you saved the original file and reviewed the exact diff. Apply to the selected website?')) return;
+    } else if (!confirm('Restore the original file if it has not changed since this fix?')) return;
+    const password=await askPassword(); if (!password) return;
+    const r=await fetch('/api/change',{method:'POST',headers:{'Content-Type':'application/json','X-Fixo-Request':'1'},body:JSON.stringify({token:p.token,password,decision}),signal:AbortSignal.timeout(120000)});
+    const j=await r.json().catch(()=>({})); if (!r.ok) throw new Error(typeof j.detail==='string'?j.detail:'Change could not be confirmed. Check the site and backup before retrying.');
+    p.status=j.status; delete p.error;
+  } catch(e) {p.error=e.message;}
+  finally {deciding=false; $('again').disabled=false; render(lastJob);}
+}
+
+$('fixes').addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) { const id = t.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); if (lastJob) render(lastJob); return; }
+  const b = e.target.closest('[data-decide]');
+  if (b) decide(b.dataset.id, b.dataset.decide, b);
+});
+
+function diffHtml(d) {
+  return String(d || '').split('\n').filter(l => !l.startsWith('+++') && !l.startsWith('---')).map(l => {
+    const c = l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : l.startsWith('@@') ? 'hunk' : 'ctx';
+    return `<span class="${c}">${esc(l)}</span>`;
+  }).join('');
+}
+
+function render(j) {
+  const working = j.status === 'working', failed = j.status === 'error';
+  if (!working) clearInterval(timer);
+  $('progress').classList.toggle('hide', !(working || failed));
+  $('spin').classList.toggle('hide', !working);
+  $('statustext').textContent = working ? 'Processing your audit…' : 'Something went wrong';
+  $('statussub').textContent = working ? (j.logs.at(-1) || 'Starting connection…') : (j.error || '');
+  $('log').textContent = j.logs.slice(-15).join('\n') + (j.error ? '\n\n' + j.error : '');
+
+  const props = j.proposals;
+  $('results').classList.toggle('hide', working || failed);
+  const pend = props.filter(p => p.status === 'pending' || p.status === 'failed').length;
+  $('counts').textContent = !props.length ? 'No supported metadata changes proposed' : pend ? `${pend} fix${pend === 1 ? '' : 'es'} waiting for you` : 'All fixes decided';
+  $('summary').textContent = working ? '' : (j.summary || '');
+
+  if (!working && !failed && props.length && pend === 0) setStage('done'); else if (stage !== 'form') setStage('review');
+
+  $('fixes').innerHTML = props.map(p => {
+    const isOpen = open.has(p.id);
+    let acts;
+    if (p.status === 'pending') acts = `<button data-decide="yes" data-id="${esc(p.id)}">Yes</button><button class="no" data-decide="no" data-id="${esc(p.id)}">No</button>`;
+    else if (p.status === 'failed') acts = `<span class="state failed">Didn't apply</span><button data-decide="yes" data-id="${esc(p.id)}">Try again</button><button class="no" data-decide="no" data-id="${esc(p.id)}">No</button>`;
+    else if (p.status === 'applied') acts = `<span class="state applied">Applied</span><button class="link" data-decide="undo" data-id="${esc(p.id)}">Undo</button>`;
+    else acts = `<span class="state">Skipped</span><button class="link" data-decide="yes" data-id="${esc(p.id)}">Apply after all</button>`;
+    return `<div class="fix ${esc(p.status)}">
+      <div class="row">
+        <span class="dot ${esc(p.severity)}" title="${esc(p.severity)} priority"></span>
+        <div class="grow"><h3>${esc(p.title)}</h3>
+          <div class="where">${esc(p.file)} · ${esc(p.severity)} priority${p.action === 'create' ? ' · new file' : ''}
+            <button class="link" data-toggle="${esc(p.id)}">${isOpen ? 'Hide change' : 'See change'}</button></div></div>
+        <div class="btns">${acts}</div>
+      </div>
+      ${p.error ? `<div class="ferr">${esc(p.error)}</div>` : ''}
+      ${isOpen ? `<div class="more">
+        <p><b>Audit said:</b> ${esc(p.audit_finding)}</p>
+        <p><b>Why this fixes it:</b> ${esc(p.explanation)}</p>
+        <pre class="diff">${diffHtml(p.diff)}</pre></div>` : ''}
+    </div>`;
+  }).join('');
+
+  $('notes').classList.toggle('hide', !j.notes.length);
+  $('notes').innerHTML = j.notes.length ? `<h2>Needs a human (${j.notes.length})</h2><ul>` +
+    j.notes.map(n => `<li>${esc(n.title)}. <span>${esc(n.reason)}</span></li>`).join('') + '</ul>' : '';
+}
+}
+</script>
+</body>
+</html>

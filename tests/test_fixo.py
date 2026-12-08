@@ -1,211 +1,59 @@
-"""Tests run without an API key: the Claude client is replaced by a scripted fake."""
-import shutil
-import sys
-import time
-from pathlib import Path
-from types import SimpleNamespace as NS
-
+import base64, os, stat, io
 import pytest
 from fastapi.testclient import TestClient
+from cryptography.fernet import Fernet
+from fixo import server
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from fixo import server  # noqa: E402
-from fixo.agent import FixoAgent  # noqa: E402
-from fixo.workspace import Workspace, WorkspaceError, apply_proposal, undo_proposal  # noqa: E402
-
-SAMPLE = Path(__file__).resolve().parents[1] / "sample"
-
-
-@pytest.fixture()
-def site(tmp_path):
-    dst = tmp_path / "site"
-    shutil.copytree(SAMPLE / "site", dst)
-    return dst
-
-
-def tool(i, name, **inp):
-    return NS(type="tool_use", id=f"t{i}", name=name, input=inp)
-
-
-class FakeClient:
-    """Plays back a fixed conversation: explore, propose three fixes, note one unfixable, finish."""
-
-    def __init__(self):
-        self.calls = 0
-        self.beta = NS(messages=NS(create=self.create))
-        self.seen = []
-
-    def create(self, **kw):
-        self.seen.append(kw)
-        self.calls += 1
-        script = {
-            1: [tool(1, "search_code", query="<title>", is_regex=False, file_glob="")],
-            2: [tool(2, "read_file", path="index.html", start_line=1, end_line=0)],
-            3: [
-                tool(3, "propose_fix", issue_id="1", title="Better homepage title", audit_finding="Title is Home",
-                     severity="high", action="edit", file="index.html", find="<title>Home</title>",
-                     replace="<title>Acme Garden Tools | Hand-Forged Spades and Shovels</title>", explanation="Descriptive title."),
-                tool(4, "propose_fix", issue_id="2", title="Add meta description", audit_finding="No meta description",
-                     severity="high", action="edit", file="index.html", find='  <title>Acme Garden Tools | Hand-Forged Spades and Shovels</title>',
-                     replace="x", explanation="bad: snippet not in file yet"),  # must be rejected with an error
-                tool(5, "propose_fix", issue_id="3", title="Add alt text", audit_finding="Missing alt",
-                     severity="medium", action="edit", file="index.html", find='<img src="/img/shovel.jpg">',
-                     replace='<img src="/img/shovel.jpg" alt="Hand-forged steel shovel">', explanation="Alt text."),
-                tool(6, "note_unfixable", issue_id="4", title="Thin backlink profile", reason="Off-page: needs outreach."),
-            ],
-        }
-        if self.calls in script:
-            content, stop = script[self.calls], "tool_use"
-        else:
-            content, stop = [NS(type="text", text="Found 4 issues, proposed 2 fixes, 1 not fixable in code.")], "end_turn"
-        return NS(content=content, stop_reason=stop)
-
-
-def test_workspace_blocks_escape(site):
-    ws = Workspace(site)
-    with pytest.raises(WorkspaceError):
-        ws.read_file("../../etc/passwd")
-    with pytest.raises(WorkspaceError):
-        ws.resolve(".git/config")
-
-
-def test_find_must_be_exact_and_unique(site):
-    ws = Workspace(site)
-    with pytest.raises(WorkspaceError):
-        ws.check_proposal("edit", "index.html", "<title>Nope</title>", "x")
-    with pytest.raises(WorkspaceError):
-        ws.check_proposal("edit", "index.html", "<", "x")  # appears many times
-
-
-def test_apply_and_undo(site, tmp_path):
-    ws = Workspace(site)
-    prop = {"id": "F1", "action": "edit", "file": "index.html", "find": "<title>Home</title>", "replace": "<title>New</title>"}
-    prop["backup"] = apply_proposal(ws, prop, tmp_path / "bk")
-    assert "<title>New</title>" in (site / "index.html").read_text()
-    undo_proposal(ws, prop)
-    assert "<title>Home</title>" in (site / "index.html").read_text()
-
-
-def test_agent_proposes_but_never_writes(site):
-    before = (site / "index.html").read_text()
-    events = []
-    agent = FixoAgent(Workspace(site), lambda k, d: events.append(k), client=FakeClient())
-    summary = agent.run(None, "audit text", "")
-    assert (site / "index.html").read_text() == before  # nothing written without a Yes
-    assert [p["id"] for p in agent.proposals] == ["F1", "F2"]  # the bad snippet was refused
-    assert agent.proposals[0]["status"] == "pending" and "+  <title>Acme" in agent.proposals[0]["diff"]
-    assert len(agent.notes) == 1 and "Found 4" in summary
-
-
-def test_web_flow_yes_applies_and_no_skips(site, monkeypatch):
-    fake = FakeClient()
-    monkeypatch.setattr("fixo.agent.anthropic.Anthropic", lambda: fake)
-    monkeypatch.setenv("FIXO_ALLOW_LOCAL", "1")
-    c = TestClient(server.app)
-    r = c.post("/api/jobs", data={"source": "folder", "project": str(site), "text": "audit"},)
-    assert r.status_code == 200
-    jid = r.json()["id"]
-    for _ in range(50):
-        j = c.get(f"/api/jobs/{jid}").json()
-        if j["status"] != "working":
-            break
-        time.sleep(0.1)
-    assert j["status"] == "ready" and len(j["proposals"]) == 2
-    assert "<title>Home</title>" in (site / "index.html").read_text()  # still untouched
-
-    assert c.post(f"/api/jobs/{jid}/fixes/F1", json={"decision": "yes"}).json()["status"] == "applied"
-    assert c.post(f"/api/jobs/{jid}/fixes/F2", json={"decision": "no"}).json()["status"] == "rejected"
-    html = (site / "index.html").read_text()
-    assert "Hand-Forged Spades" in html and "alt=" not in html
-
-    assert c.post(f"/api/jobs/{jid}/fixes/F1", json={"decision": "undo"}).json()["status"] == "pending"
-    assert "<title>Home</title>" in (site / "index.html").read_text()
-
-
-def test_validation_errors(site, monkeypatch):
-    monkeypatch.setenv("FIXO_ALLOW_LOCAL", "1")
-    c = TestClient(server.app)
-    base = {"source": "folder", "project": str(site)}
-    assert c.post("/api/jobs", data=base).status_code == 400  # nothing to work from
-    assert c.post("/api/jobs", data={"source": "folder", "project": "/no/such/dir", "text": "x"}).status_code == 400
-    assert c.post("/api/jobs", data=base, files={"pdf": ("a.pdf", b"not a pdf")}).status_code == 400
-
-
-def test_local_folders_off_by_default(site, monkeypatch):
-    monkeypatch.delenv("FIXO_ALLOW_LOCAL", raising=False)
-    r = TestClient(server.app).post("/api/jobs", data={"source": "folder", "project": str(site), "text": "x"})
-    assert r.status_code == 400 and "turned off" in r.json()["detail"]
-
-
-def test_private_addresses_are_refused():
-    from fixo.remote import RemoteError, check_host
-    for bad in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "192.168.1.1", ""):
-        with pytest.raises(RemoteError):
-            check_host(bad)
-
-
-def test_team_password(site, monkeypatch):
-    monkeypatch.setenv("FIXO_PASSWORD", "s3cret")
-    c = TestClient(server.app)
-    assert c.get("/").status_code == 401
-    assert c.get("/", auth=("anyone", "wrong")).status_code == 401
-    assert c.get("/", auth=("anyone", "s3cret")).status_code == 200
-
-
+PAGE='<html><head><title>Old</title></head><body>Garden tools</body></html>'
+class Attr:
+    def __init__(self,mode): self.st_mode=mode
 class FakeRemote:
-    """In-memory stand-in for a hosting account: copies the sample site down, records uploads."""
-    uploads: dict = {}
-    closed = False
+    def __init__(self): self.conn=self; self.c=self; self.files={'/site/index.html':PAGE.encode()}; self.closed=0
+    def _full(self,p): return '/site/'+p
+    def lstat(self,p): return Attr(stat.S_IFDIR|0o755 if p=='/site' else stat.S_IFREG|0o644)
+    def open(self,p,mode):
+        if mode=='rb': return io.BytesIO(self.files[p])
+        outer=self
+        class Writer(io.BytesIO):
+            def close(self): outer.files[p]=self.getvalue(); super().close()
+        return Writer()
+    def chmod(self,*a): pass
+    def posix_rename(self,a,b): self.files[b]=self.files.pop(a)
+    def remove(self,p): self.files.pop(p,None)
+    def close(self): self.closed+=1
+@pytest.fixture
+def env(monkeypatch):
+    monkeypatch.setenv('FIXO_PASSWORD','test-password'); monkeypatch.setenv('FIXO_STATE_KEY',Fernet.generate_key().decode())
+    remote=FakeRemote(); monkeypatch.setattr(server,'connection',lambda *a:remote)
+    monkeypatch.setattr(server,'recommend',lambda context,audit:{'title':'Garden tools','description':'Buy garden tools.','notes':['Manual check']})
+    return TestClient(server.app),remote
+H={'Authorization':'Basic '+base64.b64encode(b':test-password').decode(),'X-Fixo-Request':'1'}
+DATA={'host':'example.com','port':'22','user':'test','password':'secret','remote_root':'/site','fingerprint':'SHA256:test','file_path':'index.html','text':'Improve title','consent':'yes'}
+def job(c):
+    r=c.post('/api/jobs',data=DATA,headers=H); assert r.status_code==200,r.text; return r.json()['proposals'][0]
+def test_auth(env): assert env[0].get('/').status_code==401
 
-    def __init__(self, protocol, host, user, password="", port=0, remote_root="/", private_key=""):
-        self.root = remote_root
-        self.files = {"index.html": (SAMPLE / "site" / "index.html").read_bytes()}
-        FakeRemote.uploads = {}
-        FakeRemote.instance = self
+def test_csrf(env): assert env[0].post('/api/jobs',data=DATA,headers={'Authorization':H['Authorization']}).status_code==403
 
-    def pull(self, local_dir):
-        for rel, data in self.files.items():
-            (local_dir / rel).write_bytes(data)
-        return {"files": len(self.files), "skipped": 0}
+def test_consent(env): assert env[0].post('/api/jobs',data={**DATA,'consent':''},headers=H).status_code==400
 
-    def remote_text(self, rel):
-        return FakeRemote.uploads.get(rel, self.files.get(rel))
+@pytest.mark.parametrize('path',['../a.html','/a.html','a.php','.hidden/a.html'])
+def test_path(path):
+    with pytest.raises(ValueError): server.validate_path(path)
 
-    def push(self, rel, data):
-        FakeRemote.uploads[rel] = data
+def test_escape(): assert '&lt;script&gt;' in server.patch(PAGE,{'title':'<script>alert(1)</script>'})
 
-    def delete(self, rel):
-        FakeRemote.uploads.pop(rel, None)
+def test_no_write_until_approval(env):
+    c,r=env; p=job(c); assert r.files['/site/index.html']==PAGE.encode(); assert 'secret' not in str(p); assert r.closed
 
-    def close(self):
-        FakeRemote.closed = True
+def test_apply_undo_backup(env):
+    c,r=env; p=job(c); data={'token':p['token'],'password':'secret','decision':'yes'}
+    assert c.post('/api/backup',json={'token':p['token']},headers=H).content==PAGE.encode()
+    assert c.post('/api/change',json=data,headers=H).json()['status']=='applied'; assert b'Garden tools</title>' in r.files['/site/index.html']
+    assert c.post('/api/change',json={**data,'decision':'undo'},headers=H).json()['status']=='pending'; assert r.files['/site/index.html']==PAGE.encode()
 
+def test_stale(env):
+    c,r=env; p=job(c); r.files['/site/index.html']=b'changed'; assert c.post('/api/change',json={'token':p['token'],'password':'x','decision':'yes'},headers=H).status_code==409; assert r.files['/site/index.html']==b'changed'
 
-def test_remote_flow_uploads_only_after_yes_and_forgets_login(monkeypatch):
-    monkeypatch.setattr("fixo.agent.anthropic.Anthropic", lambda: FakeClient())
-    monkeypatch.setattr(server, "RemoteSite", FakeRemote)
-    c = TestClient(server.app)
-    r = c.post("/api/jobs", data={"protocol": "sftp", "host": "ftp.example.com", "user": "u", "password": "pw",
-                                   "remote_root": "/public_html", "text": "audit"})
-    assert r.status_code == 200, r.text
-    jid = r.json()["id"]
-    for _ in range(50):
-        j = c.get(f"/api/jobs/{jid}").json()
-        if j["status"] != "working":
-            break
-        time.sleep(0.1)
-    assert j["status"] == "ready" and "pw" not in str(j)  # login never comes back from the API
-    assert FakeRemote.uploads == {}  # nothing uploaded without a Yes
-
-    assert c.post(f"/api/jobs/{jid}/fixes/F1", json={"decision": "yes"}).json()["status"] == "applied"
-    assert b"Hand-Forged Spades" in FakeRemote.uploads["index.html"]
-
-    # server-side file changes behind Fixo's back: the next fix is refused, not overwritten
-    FakeRemote.instance.files["index.html"] = b"<html>someone else edited this</html>"
-    FakeRemote.uploads.pop("index.html")
-    assert c.post(f"/api/jobs/{jid}/fixes/F2", json={"decision": "yes"}).json()["status"] == "failed"
-    assert "index.html" not in FakeRemote.uploads
-
-    assert c.delete(f"/api/jobs/{jid}").status_code == 200
-    assert FakeRemote.closed and c.get(f"/api/jobs/{jid}").status_code == 404
+def test_tamper(env):
+    c,r=env; p=job(c); t=p['token']; t=t[:30]+('A' if t[30]!='A' else 'B')+t[31:]; assert c.post('/api/change',json={'token':t,'password':'x','decision':'yes'},headers=H).status_code==400
