@@ -3,105 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fixo · SEO fix agent</title>
+<title>Fixo · Digital Catalyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f27; --mute:#6b7280; --line:#e5e7eb; --brand:#2563eb; --ok:#16a34a; --bad:#dc2626; --warn:#d97706; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:20px 28px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
-  header h1 { margin:0; font-size:22px; letter-spacing:-.3px; }
-  header span { color:var(--mute); }
-  main { max-width:960px; margin:24px auto; padding:0 20px 80px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
-  label { display:block; font-weight:600; margin:14px 0 6px; }
-  label small { font-weight:400; color:var(--mute); }
-  input[type=text], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
-  textarea { min-height:90px; resize:vertical; }
-  .drop { border:2px dashed var(--line); border-radius:10px; padding:18px; text-align:center; color:var(--mute); cursor:pointer; }
-  .drop.over { border-color:var(--brand); background:#eff6ff; }
-  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; cursor:pointer; background:var(--brand); color:#fff; }
-  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
-  button.yes { background:var(--ok); } button.no { background:#fff; color:var(--bad); border:1px solid var(--bad); }
-  button:disabled { opacity:.5; cursor:default; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .err { color:var(--bad); margin-top:10px; }
-  .status { display:flex; align-items:center; gap:10px; }
-  .spin { width:16px; height:16px; border:3px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:s 1s linear infinite; }
-  @keyframes s { to { transform:rotate(360deg); } }
-  .log { font:12px/1.5 ui-monospace,Menlo,monospace; color:var(--mute); max-height:130px; overflow:auto; margin-top:10px; white-space:pre-wrap; }
-  .fix h3 { margin:0 0 4px; font-size:16px; }
-  .meta { color:var(--mute); font-size:13px; margin-bottom:8px; }
-  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600; margin-right:6px; background:#eef2ff; color:#3730a3; }
-  .pill.critical,.pill.high { background:#fee2e2; color:#991b1b; } .pill.medium { background:#fef3c7; color:#92400e; } .pill.low { background:#e0f2fe; color:#075985; }
-  .pill.applied { background:#dcfce7; color:#166534; } .pill.rejected { background:#f3f4f6; color:#4b5563; } .pill.failed { background:#fee2e2; color:#991b1b; }
-  pre.diff { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; font:12px/1.5 ui-monospace,Menlo,monospace; max-height:320px; }
-  .add { color:#86efac; } .del { color:#fca5a5; } .hunk { color:#93c5fd; }
-  .note { border-left:4px solid var(--warn); }
-  .summary { white-space:pre-wrap; }
-  .hide { display:none; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0 14px; }
-  select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+/* Digital Catalyst logo colours only, on white:
+   teal #00A2A7 (actions), green #70BE49 (done / after), orange #F7963E (needs a human),
+   red #EE323B (high priority / before), grey #404040 (text). */
+:root{--ink:#404040;--mute:#6f6f6f;--line:#e6e6e6;--teal:#00A2A7;--green:#70BE49;--orange:#F7963E;--red:#EE323B;
+--tealsoft:#e6f6f6;--redsoft:#fdeced;--greensoft:#eef7e8;--orangesoft:#fef3e8;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;margin:0;line-height:1.15;font-weight:600;color:var(--ink)}
+button{font:600 16px/1 Inter,system-ui,sans-serif;border:0;border-radius:10px;padding:0 20px;min-height:46px;cursor:pointer;background:var(--teal);color:#fff;transition:transform .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.link{background:transparent;color:var(--teal);padding:0 10px;min-height:40px}
+button.no{background:#fff;color:var(--mute);border:1px solid var(--line)}
+button.outline{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid rgba(0,162,167,.35);outline-offset:2px}
+input,select,textarea{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+.hide{display:none!important}
+
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.stripe{height:4px;background:linear-gradient(90deg,var(--teal) 0 25%,var(--green) 25% 50%,var(--orange) 50% 75%,var(--red) 75%)}
+.bar{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo img{display:block;height:52px;width:auto}
+
+.hero{text-align:center;padding:48px 20px 30px}
+.hero h1{font-size:clamp(40px,7vw,52px);letter-spacing:-1px}
+.hero h1 span{color:var(--teal)}
+.hero p{margin:8px 0 0;font-size:18px;color:var(--mute)}
+.steps{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line)}
+.steps b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line);color:var(--mute)}
+.steps .done b{background:var(--green);color:#fff}
+.steps .now{color:var(--teal);border-color:var(--teal)}.steps .now b{background:var(--teal);color:#fff}
+
+main{max-width:860px;margin:0 auto;padding:0 20px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h2{font-size:20px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.head{display:flex;align-items:center;gap:14px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:600 16px Poppins,sans-serif}
+.num.ok{background:var(--green)}
+.grow{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.drop b{color:var(--ink)}
+.drop.over{border-color:var(--teal);background:var(--tealsoft)}
+.drop.has{border-style:solid;border-color:var(--teal);background:var(--tealsoft);color:var(--ink)}
+.go{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--red);font-weight:500}
+
+.working{display:flex;align-items:center;gap:14px}
+.spin{flex:none;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:14px}
+.log{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:8px;background:#fafafa;border-radius:8px;padding:10px}
+
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.rhead h2{font-size:26px}
+.summary{color:var(--mute);font-size:15px;white-space:pre-wrap;margin:10px 0 4px}
+.fix{border-top:1px solid var(--line);padding:18px 0}
+.row{display:flex;align-items:flex-start;gap:14px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--teal)}
+.dot.critical,.dot.high{background:var(--red)}.dot.medium{background:var(--orange)}.dot.low{background:var(--teal)}
+.fix h3{font:600 16px/1.35 Inter,sans-serif}
+.where{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.where button.link{font-size:14px;min-height:32px}
+.btns{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap}
+.state{font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.state.applied{background:var(--greensoft);color:var(--ink);border-color:var(--green)}
+.state.applied::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:1px}
+.state.failed{background:var(--redsoft);color:var(--red);border-color:var(--red)}
+.fix.rejected h3{color:var(--mute);text-decoration:line-through}
+.more{margin:12px 0 0 24px}
+.more p{margin:0 0 8px;font-size:14px}
+.more b{font-weight:600}
+.diff{margin:0;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:360px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:8px 0}
+.diff span{display:block;padding:0 12px;white-space:pre;min-height:1.6em}
+.diff .del{background:var(--redsoft);border-left:4px solid var(--red)}
+.diff .add{background:var(--greensoft);border-left:4px solid var(--green)}
+.diff .hunk{color:var(--teal)}
+.diff .ctx{border-left:4px solid transparent}
+.ferr{color:var(--red);font-size:14px;margin-top:8px}
+
+.human{border-left:5px solid var(--orange)}
+.human h2{font-size:18px;margin-bottom:8px}
+.human ul{margin:0;padding-left:20px}
+.human li{margin:8px 0}
+.human li span{color:var(--mute)}
+
+footer{text-align:center;color:var(--mute);font-size:14px;padding:6px 20px 44px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .hero{padding:32px 16px 22px}.card{padding:18px}
+ .grid,.two{grid-template-columns:minmax(0,1fr)}
+ .fix .row{flex-wrap:wrap}.btns{width:100%;padding-left:24px}.btns button{flex:1}
+ .more{margin-left:0}.logo img{height:44px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}.spin{animation-duration:3s}}
 </style>
 </head>
 <body>
-<header><h1>Fixo</h1><span>Give it an SEO audit. It finds the code to fix. You say Yes.</span></header>
+<header class="top"><div class="stripe"></div><div class="bar">
+  <a class="logo" href="https://digitalcatalyst.in/" target="_blank" rel="noopener" aria-label="Digital Catalyst"><img src="data:image/webp;base64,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" alt="Digital Catalyst, augmenting growth" width="122" height="52"></a>
+  <button id="again" class="outline">New audit</button>
+</div></header>
+
+<section class="hero">
+  <h1>Fix<span>o</span></h1>
+  <p>From audit to fix, with your approval.</p>
+  <div class="steps" id="steps"></div>
+</section>
+
 <main>
-  <section id="form" class="card">
-    <h3 style="margin:0 0 4px">1. Connect to the website</h3>
-    <div class="meta">Use the hosting login for the site (cPanel/hPanel FTP or SFTP account). It is used for this session only and never saved.</div>
-    <div id="localrow" class="hide">
-      <label><input type="checkbox" id="uselocal"> Use a folder on this computer instead</label>
-      <input id="project" type="text" placeholder="/path/to/your/website" class="hide">
-    </div>
-    <div id="remotefields">
-      <div class="grid">
+  <!-- Steps 1 and 2: the form -->
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <div class="head"><div class="num">1</div><div class="grow"><h2>Connect your site</h2>
+        <p class="sub">Use the site's hosting login (cPanel or hPanel FTP / SFTP). It is used for this audit only and never saved.</p></div></div>
+      <div id="localrow" class="hide">
+        <label><input type="checkbox" id="uselocal" style="width:auto;min-height:0;margin-right:8px">Use a folder on this computer instead</label>
+        <input id="project" type="text" placeholder="/path/to/your/website" class="hide">
+      </div>
+      <div id="remotefields" class="grid">
         <div><label for="protocol">Connection type</label>
           <select id="protocol"><option value="sftp">SFTP (recommended)</option><option value="ftps">FTPS (encrypted FTP)</option><option value="ftp">FTP (not encrypted)</option></select></div>
         <div><label for="host">Server address</label><input id="host" type="text" placeholder="ftp.example.com"></div>
-        <div><label for="port">Port <small>(blank = default)</small></label><input id="port" type="text" placeholder="22 / 21"></div>
+        <div><label for="port">Port <small>(blank = default)</small></label><input id="port" type="text" inputmode="numeric" placeholder="22 / 21"></div>
         <div><label for="user">Username</label><input id="user" type="text" autocomplete="off"></div>
         <div><label for="password">Password</label><input id="password" type="password" autocomplete="new-password"></div>
-        <div><label for="root">Site folder on the server</label><input id="root" type="text" value="/" placeholder="/public_html"></div>
+        <div><label for="root">Site folder</label><input id="root" type="text" value="/" placeholder="/public_html"></div>
       </div>
-    </div>
+    </section>
 
-    <h3 style="margin:22px 0 0">2. Give Fixo the audit</h3>
+    <section class="card">
+      <div class="head"><div class="num">2</div><div class="grow"><h2>Give Fixo the audit</h2>
+        <p class="sub">Use any one of these, or combine them.</p></div></div>
+      <label>Audit PDF</label>
+      <div id="drop" class="drop" tabindex="0" role="button"><b>Drop the audit PDF here</b> or click to choose</div>
+      <input id="pdf" type="file" accept="application/pdf" class="hide">
+      <div class="two">
+        <div><label for="text">Or paste audit text</label><textarea id="text" placeholder="Paste findings from Semrush, Ahrefs, Screaming Frog…"></textarea></div>
+        <div><label for="instr">Or tell Fixo in plain English</label><textarea id="instr" placeholder="e.g. Add a meta description to the pricing page."></textarea></div>
+      </div>
+      <div class="go"><button id="go" type="submit">Find the fixes</button><span id="formerr" class="err"></span></div>
+    </section>
+  </form>
 
-    <label>SEO audit PDF <small>(optional)</small></label>
-    <div id="drop" class="drop">Drop the audit PDF here, or click to choose<input id="pdf" type="file" accept="application/pdf" class="hide"></div>
-    <div id="pdfname" class="meta"></div>
+  <!-- Done steps, folded to one line each -->
+  <div id="donesteps" class="hide">
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="connline" style="font-size:16px"></h2><p class="sub" id="connsub">Login kept for this audit only</p></div></div></section>
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="audline" style="font-size:16px"></h2><p class="sub" id="audsub"></p></div></div></section>
+  </div>
 
-    <label for="text">Or paste audit text <small>(optional)</small></label>
-    <textarea id="text" placeholder="Paste findings from any audit tool..."></textarea>
-
-    <label for="instr">Or just tell Fixo in plain English <small>(optional)</small></label>
-    <textarea id="instr" placeholder="e.g. Add a meta description to the pricing page and alt text to all product images."></textarea>
-
-    <div class="row" style="margin-top:16px"><button id="go">Find the fixes</button></div>
-    <div id="formerr" class="err"></div>
-  </section>
-
+  <!-- Working -->
   <section id="progress" class="card hide">
-    <div class="status"><div id="spin" class="spin"></div><strong id="statustext">Working...</strong></div>
-    <div id="log" class="log"></div>
+    <div class="working"><div id="spin" class="spin"></div><div class="grow"><h2 id="statustext" style="font-size:18px">Working…</h2><p class="sub" id="statussub"></p></div></div>
+    <details><summary>Show details</summary><div id="log" class="log"></div></details>
   </section>
 
-  <section id="results" class="hide">
-    <div class="card" id="summarycard">
-      <div class="row" style="justify-content:space-between">
-        <strong id="counts"></strong>
-        <div class="row"><button id="approveall" class="yes">Yes to all pending</button><button id="again" class="ghost">New audit</button></div>
-      </div>
-      <p id="summary" class="summary"></p>
+  <!-- Step 3 -->
+  <section id="results" class="card hide">
+    <div class="rhead">
+      <div><h2 id="counts"></h2><p class="sub">Nothing changes on the live site until you say Yes. Undo puts the old file back.</p></div>
+      <button id="approveall">Yes to all</button>
     </div>
+    <p id="summary" class="summary"></p>
     <div id="fixes"></div>
-    <div id="notes"></div>
   </section>
+
+  <section id="notes" class="card human hide"></section>
 </main>
 
+<footer>Fixo by Digital Catalyst · every change is backed up first, and you can undo it.</footer>
+
 <script>
+{
 const $ = id => document.getElementById(id);
-let jobId = null, timer = null, pdfFile = null;
+let jobId = null, timer = null, pdfFile = null, stage = 'form', lastJob = null;
+const open = new Set();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setStage(s) {
+  stage = s;
+  const labels = ['Connect your site', 'Give Fixo the audit', 'Review the fixes'];
+  const cur = s === 'form' ? 0 : 2;
+  $('steps').innerHTML = labels.map((l, i) => i < cur || (s === 'done')
+    ? `<span class="done"><b>✓</b>${l}</span>`
+    : `<span class="${i === cur ? 'now' : ''}"><b>${i + 1}</b>${l}</span>`).join('');
+  $('form').classList.toggle('hide', s !== 'form');
+  $('donesteps').classList.toggle('hide', s === 'form');
+  if (s === 'form') { $('progress').classList.add('hide'); $('results').classList.add('hide'); $('notes').classList.add('hide'); }
+}
+setStage('form');
+
 fetch('/api/config').then(r => r.json()).then(c => {
   if (!c.allow_local) return;
   $('localrow').classList.remove('hide');
@@ -110,28 +212,26 @@ fetch('/api/config').then(r => r.json()).then(c => {
     $('project').classList.toggle('hide', !$('uselocal').checked);
     $('remotefields').classList.toggle('hide', $('uselocal').checked);
   };
-});
+}).catch(() => {});
 
 const drop = $('drop'), pdf = $('pdf');
 drop.onclick = () => pdf.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pdf.click(); } };
 pdf.onchange = () => setPdf(pdf.files[0]);
 ['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', ev => setPdf(ev.dataTransfer.files[0]));
-function setPdf(f) { pdfFile = f || null; $('pdfname').textContent = f ? 'Selected: ' + f.name : ''; }
-
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function colorDiff(d) {
-  return d.split('\n').map(l => {
-    const c = l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'del' : l.startsWith('@@') ? 'hunk' : '';
-    return `<span class="${c}">${esc(l)}</span>`;
-  }).join('\n');
+function setPdf(f) {
+  pdfFile = f || null;
+  drop.classList.toggle('has', !!f);
+  drop.innerHTML = f ? `<b>${esc(f.name)}</b> · ${(f.size / 1048576).toFixed(1)} MB · click to change` : '<b>Drop the audit PDF here</b> or click to choose';
 }
 
-$('go').onclick = async () => {
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
   $('formerr').textContent = '';
   const fd = new FormData();
-  const local = $('uselocal') && $('uselocal').checked;
+  const local = $('uselocal').checked;
   fd.append('source', local ? 'folder' : 'server');
   fd.append('project', $('project').value);
   fd.append('protocol', $('protocol').value);
@@ -143,68 +243,107 @@ $('go').onclick = async () => {
   fd.append('text', $('text').value);
   fd.append('instructions', $('instr').value);
   if (pdfFile) fd.append('pdf', pdfFile);
-  $('go').disabled = true;
+  $('go').disabled = true; $('go').textContent = 'Connecting…';
   try {
     const r = await fetch('/api/jobs', { method: 'POST', body: fd });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.detail || 'Something went wrong');
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || 'Something went wrong. Check the login details and try again.');
     $('password').value = '';
     jobId = j.id;
-    $('form').classList.add('hide'); $('progress').classList.remove('hide'); $('results').classList.add('hide');
+    $('connsub').textContent = local ? 'Folder on this computer' : 'Login kept for this audit only';
+    $('connline').textContent = local ? `Using folder ${$('project').value}` : `Connected to ${$('host').value.trim()}`;
+    const parts = [pdfFile && pdfFile.name, $('text').value.trim() && 'pasted audit text'].filter(Boolean);
+    $('audline').textContent = parts.length ? `Audit added: ${parts.join(' + ')}` : 'Audit added';
+    const note = $('instr').value.trim();
+    $('audsub').textContent = note ? `Your note: "${note.length > 90 ? note.slice(0, 90) + '…' : note}"` : 'Fixo is matching each finding to the site code';
+    open.clear();
+    setStage('review');
+    $('progress').classList.remove('hide');
     poll(); timer = setInterval(poll, 1500);
   } catch (e) { $('formerr').textContent = e.message; }
-  $('go').disabled = false;
+  $('go').disabled = false; $('go').textContent = 'Find the fixes';
 };
 
-$('again').onclick = () => { clearInterval(timer); if (jobId) fetch(`/api/jobs/${jobId}`, { method: 'DELETE' }); jobId = null;$('form').classList.remove('hide'); $('progress').classList.add('hide'); $('results').classList.add('hide'); };
-$('approveall').onclick = async () => { await fetch(`/api/jobs/${jobId}/approve-all`, { method: 'POST' }); poll(); };
+$('again').onclick = () => {
+  clearInterval(timer);
+  if (jobId) fetch(`/api/jobs/${jobId}`, { method: 'DELETE' }).catch(() => {});
+  jobId = null; lastJob = null;
+  setStage('form'); window.scrollTo({ top: 0 });
+};
+$('approveall').onclick = async () => { $('approveall').disabled = true; await fetch(`/api/jobs/${jobId}/approve-all`, { method: 'POST' }); poll(); };
 
-async function decide(id, decision) {
+async function decide(id, decision, btn) {
+  if (btn) btn.disabled = true;
   await fetch(`/api/jobs/${jobId}/fixes/${id}`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ decision }) });
   poll();
 }
-window.decide = decide;
+
+$('fixes').addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) { const id = t.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); if (lastJob) render(lastJob); return; }
+  const b = e.target.closest('[data-decide]');
+  if (b) decide(b.dataset.id, b.dataset.decide, b);
+});
 
 async function poll() {
-  const r = await fetch(`/api/jobs/${jobId}`);
-  if (!r.ok) return;
-  render(await r.json());
+  if (!jobId) return;
+  const r = await fetch(`/api/jobs/${jobId}`).catch(() => null);
+  if (!r || !r.ok) return;
+  lastJob = await r.json();
+  render(lastJob);
+}
+
+function diffHtml(d) {
+  return String(d || '').split('\n').filter(l => !l.startsWith('+++') && !l.startsWith('---')).map(l => {
+    const c = l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : l.startsWith('@@') ? 'hunk' : 'ctx';
+    return `<span class="${c}">${esc(l)}</span>`;
+  }).join('');
 }
 
 function render(j) {
-  const working = j.status === 'working';
-  $('progress').classList.toggle('hide', !(working || j.status === 'error'));
-  $('spin').classList.toggle('hide', !working);
-  $('statustext').textContent = working ? `Reading the audit and exploring the code... (${j.proposals.length} fixes found so far)` : (j.status === 'error' ? 'Something went wrong' : '');
-  $('log').textContent = j.logs.slice(-12).join('\n') + (j.error ? '\n\n' + j.error : '');
+  const working = j.status === 'working', failed = j.status === 'error';
   if (!working) clearInterval(timer);
-  $('results').classList.toggle('hide', j.proposals.length === 0 && j.notes.length === 0 && working);
-  if (j.status === 'error' && !j.proposals.length) { $('results').classList.add('hide'); return; }
+  $('progress').classList.toggle('hide', !(working || failed));
+  $('spin').classList.toggle('hide', !working);
+  $('statustext').textContent = working ? 'Reading the audit and checking the site code…' : 'Something went wrong';
+  $('statussub').textContent = working ? `${j.proposals.length} fixes found so far. You can start saying Yes as they appear.` : (j.error || '');
+  $('log').textContent = j.logs.slice(-15).join('\n') + (j.error ? '\n\n' + j.error : '');
 
-  const pend = j.proposals.filter(p => p.status === 'pending').length;
-  const done = j.proposals.filter(p => p.status === 'applied').length;
-  $('counts').textContent = `${j.proposals.length} proposed fixes · ${done} applied · ${pend} waiting for your Yes`;
-  $('summary').textContent = j.summary || '';
+  const props = j.proposals;
+  $('results').classList.toggle('hide', !props.length && !(!working && !failed));
+  const pend = props.filter(p => p.status === 'pending' || p.status === 'failed').length;
+  $('counts').textContent = !props.length ? 'No code fixes needed' : pend ? `${pend} fix${pend === 1 ? '' : 'es'} waiting for you` : 'All fixes decided';
+  $('summary').textContent = working ? '' : (j.summary || '');
   $('approveall').disabled = pend === 0 || working;
+  if (!working && !failed && props.length && pend === 0) setStage('done'); else if (stage !== 'form') setStage('review');
 
-  $('fixes').innerHTML = j.proposals.map(p => `
-    <div class="card fix">
-      <h3>${esc(p.title)}</h3>
-      <div class="meta"><span class="pill ${p.severity}">${p.severity}</span><span class="pill ${p.status}">${p.status}</span>
-        <code>${esc(p.file)}</code> · ${esc(p.issue_id)} · ${p.action === 'create' ? 'new file' : 'edit'}</div>
-      <div><strong>Audit said:</strong> ${esc(p.audit_finding)}</div>
-      <div style="margin:6px 0 10px"><strong>Why this fixes it:</strong> ${esc(p.explanation)}</div>
-      <pre class="diff">${colorDiff(p.diff)}</pre>
-      ${p.error ? `<div class="err">${esc(p.error)}</div>` : ''}
-      <div class="row" style="margin-top:10px">
-        ${p.status === 'pending' || p.status === 'failed' ? `<button class="yes" onclick="decide('${p.id}','yes')">Yes, apply this fix</button><button class="no" onclick="decide('${p.id}','no')">No, skip</button>` : ''}
-        ${p.status === 'applied' ? `<button class="ghost" onclick="decide('${p.id}','undo')">Undo</button>` : ''}
-        ${p.status === 'rejected' ? `<button class="ghost" onclick="decide('${p.id}','yes')">Changed my mind: apply</button>` : ''}
+  $('fixes').innerHTML = props.map(p => {
+    const isOpen = open.has(p.id);
+    let acts;
+    if (p.status === 'pending') acts = `<button data-decide="yes" data-id="${esc(p.id)}">Yes</button><button class="no" data-decide="no" data-id="${esc(p.id)}">No</button>`;
+    else if (p.status === 'failed') acts = `<span class="state failed">Didn't apply</span><button data-decide="yes" data-id="${esc(p.id)}">Try again</button><button class="no" data-decide="no" data-id="${esc(p.id)}">No</button>`;
+    else if (p.status === 'applied') acts = `<span class="state applied">Applied</span><button class="link" data-decide="undo" data-id="${esc(p.id)}">Undo</button>`;
+    else acts = `<span class="state">Skipped</span><button class="link" data-decide="yes" data-id="${esc(p.id)}">Apply after all</button>`;
+    return `<div class="fix ${esc(p.status)}">
+      <div class="row">
+        <span class="dot ${esc(p.severity)}" title="${esc(p.severity)} priority"></span>
+        <div class="grow"><h3>${esc(p.title)}</h3>
+          <div class="where">${esc(p.file)} · ${esc(p.severity)} priority${p.action === 'create' ? ' · new file' : ''}
+            <button class="link" data-toggle="${esc(p.id)}">${isOpen ? 'Hide change' : 'See change'}</button></div></div>
+        <div class="btns">${acts}</div>
       </div>
-    </div>`).join('');
+      ${p.error ? `<div class="ferr">${esc(p.error)}</div>` : ''}
+      ${isOpen ? `<div class="more">
+        <p><b>Audit said:</b> ${esc(p.audit_finding)}</p>
+        <p><b>Why this fixes it:</b> ${esc(p.explanation)}</p>
+        <pre class="diff">${diffHtml(p.diff)}</pre></div>` : ''}
+    </div>`;
+  }).join('');
 
-  $('notes').innerHTML = j.notes.length ? `<h3>Can't be fixed in this code</h3>` + j.notes.map(n =>
-    `<div class="card note"><strong>${esc(n.title)}</strong> <span class="meta">${esc(n.issue_id)}</span><div>${esc(n.reason)}</div></div>`).join('') : '';
+  $('notes').classList.toggle('hide', !j.notes.length);
+  $('notes').innerHTML = j.notes.length ? `<h2>Needs a human (${j.notes.length})</h2><ul>` +
+    j.notes.map(n => `<li>${esc(n.title)}. <span>${esc(n.reason)}</span></li>`).join('') + '</ul>' : '';
+}
 }
 </script>
 </body>
