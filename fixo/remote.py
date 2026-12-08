@@ -87,7 +87,13 @@ class _Sftp:
             self._sock.start_client(timeout=15)
             actual = "SHA256:" + base64.b64encode(hashlib.sha256(self._sock.get_remote_server_key().asbytes()).digest()).decode().rstrip("=")
             if not fingerprint or not hmac.compare_digest(actual, fingerprint.strip()):
-                raise RemoteError("SFTP host fingerprint missing or mismatched. Obtain the trusted SHA256 fingerprint from your hosting provider.")
+                algorithm = self._sock.get_remote_server_key().get_name()
+                raise RemoteError(
+                    f"SFTP fingerprint mismatch. "
+                    f"Negotiated algorithm: {algorithm}. "
+                    f"Received fingerprint: {actual}. "
+                    f"Verify this with your hosting provider."
+                    )
             if pkey:
                 self._sock.auth_publickey(user, pkey)
             else:
