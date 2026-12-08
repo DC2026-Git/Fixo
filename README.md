@@ -1,55 +1,12 @@
-# Fixo: the SEO fix agent
+# Fixo V2 — URL-first audit and reviewable patches
 
-Give Fixo an SEO audit. It finds the code that needs fixing, shows each proposed change, and uploads only the ones a person approves with a **Yes**.
+This is a conservative update of the original Digital Catalyst Fixo. The default web app scans one public HTML page without hosting credentials. It performs deterministic metadata and heading checks; optional Gemini advice receives only rule IDs and counts. It retains pasted audit text for manual review. It does not interpret PDF files or arbitrary audit text with AI. Upload a static HTML source file in step 3 and enter replacement title/description; Fixo generates an exact diff and downloadable file. No production writes, FTP, GitHub write tokens, job threads or in-memory job sessions. Apply patches manually through a staging branch or hosting workflow. Dynamic templates and complex heads require developer review. No full site crawl, browser rendering, backlink or speed analysis.
 
-## How it works
+## Vercel
+Upload the ZIP contents to a new branch at repository root. Framework: FastAPI; root: ./; install/build defaults. Set FIXO_PASSWORD (strong unique password, required); optionally GEMINI_API_KEY from https://aistudio.google.com/apikey and FIXO_GEMINI_MODEL (default gemini-3.5-flash-lite; verify model availability/free quota in your account). No Anthropic, SFTP, GitHub or Vercel token required. Redeploy the new commit and test a public sample page. Basic Auth: username can be blank, password is FIXO_PASSWORD. Use HTTPS. Do not enable FIXO_LOCAL_ONLY on hosted services. The app is stateless and does not keep credentials or job files. Vercel platform request limits still apply.
 
-1. **Connect to the site.** Staff enter the hosting login (SFTP, FTPS or FTP; works for Hostinger, GoDaddy, Bluehost and AWS servers) and the site's folder, for example `/public_html`. The login is used for that session only, held in memory, and never saved.
-2. **Give the audit.** Upload the PDF, paste text, or describe the fix in plain English.
-3. **Review.** Claude (Sonnet 5.5) works on a temporary copy of the site and lists each fix with the exact code diff, the audit finding and why it fixes it. It cannot change the live site.
-4. **Say Yes.** Click **Yes** or **No** per fix (or **Yes to all pending**). Only approved changes are uploaded. If the file changed on the server since Fixo copied it, the fix is refused instead of overwriting someone's work.
-5. **Undo** is available on every applied fix while the session is open. Click **New audit** to forget the login and delete the temporary copy (this also happens automatically after 2 hours).
+## Local
+Python 3.12 recommended. `python -m venv .venv`, activate it, `python -m pip install -r requirements.txt`, `python -m fixo`. Browse http://127.0.0.1:8787. Set environment variables in your shell if desired. Test with `python -m pip install pytest` then `python -m pytest -q`.
 
-Anything that can't be fixed in files is listed separately. For WordPress sites that includes per-page titles, meta descriptions and SEO-plugin settings, which live in the database; Fixo says where in the WordPress admin to change them. It fixes theme files, robots.txt, .htaccess and similar.
-
-## Host it for the team
-
-Fixo needs a small always-on server. It's packaged as a container (`Dockerfile`) and works on any container host (Render, Railway, Fly.io, Google Cloud Run, AWS App Runner). Set two secret environment variables in the host's dashboard:
-
-| Variable | What it is |
-|---|---|
-| `ANTHROPIC_API_KEY` | The Claude API key (create one in the Anthropic Console). Staff never see it. |
-| `FIXO_PASSWORD` | The team password staff type when they open the link. |
-
-Fixo refuses to start for a team without `FIXO_PASSWORD`. Use the host's HTTPS link only, since logins pass through the page.
-
-## Run it on one computer instead
-
-```bash
-pip install -r requirements.txt
-export ANTHROPIC_API_KEY=your-key
-python -m fixo --project sample/site     # a local folder (checkbox appears on the page)
-# open http://127.0.0.1:8787
-```
-
-Try it with `sample/audit.txt`.
-
-## Safety
-
-- Connections to private network addresses are blocked, so the hosted tool can't be pointed at your internal network.
-- Edits can't leave the site folder, and a fix is refused if its target snippet isn't found exactly once.
-- Use SFTP when the host offers it. Plain FTP is not encrypted. Fixo does not verify SFTP server identities.
-- It only edits the files the audit calls for. Keep a hosting-side backup before the first use on a live site.
-
-## Settings (environment variables)
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `FIXO_MODEL` | `claude-sonnet-5-5` | Model used by the agent |
-| `FIXO_EFFORT` | `high` | Thinking effort: low, medium, high, xhigh, max |
-| `FIXO_MAX_TURNS` | `80` | Cap on agent steps per audit |
-| `FIXO_JOB_TTL_MINUTES` | `120` | Sessions (and saved logins) expire after this long |
-
-## Tests
-
-`python -m pytest tests` runs without an API key or any real server, using fakes for Claude and the hosting account.
+## Security and limitations
+Public URLs only, DNS checked and pinned to public IP, no redirects, no cookies or JS, bounded HTML and request sizes, HTTPS certificate validation, no arbitrary execution, no privileged access. Network DNS/header stalls and platform limits remain possible; not an independently audited service. Restrict network egress and add managed authentication/rate limiting before broad staff use. Shared password is not per-client authorization or MFA. Avoid confidential reports; audit text is returned to the browser and can be included in downloaded JSON. The original code modules remain for reference, but are not imported by the web app; legacy server/UI/tests are archived as text, not routes. Never deploy the legacy server as-is. No automatic deployment/rollback, saved hosting connections, GitHub integration or source ZIP ingestion in this release. Use an explicit single HTML file. Review downloaded changes and compare original source hash/diff before staging. No guarantee of SEO improvement.

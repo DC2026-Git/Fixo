@@ -15,9 +15,9 @@ from pathlib import Path
 
 from .workspace import SKIP_DIRS, TEXT_EXTS, TEXT_NAMES
 
-MAX_FILES = 100
-MAX_FILE_BYTES = 250_000
-MAX_TOTAL_BYTES = 5_000_000
+MAX_FILES = 3000
+MAX_FILE_BYTES = 400_000
+MAX_TOTAL_BYTES = 60_000_000
 # Large or generated folders that never hold SEO-relevant source.
 REMOTE_SKIP_DIRS = SKIP_DIRS | {
     "wp-admin", "wp-includes", "uploads", "upgrade", "backup", "backups", "logs", "log",
