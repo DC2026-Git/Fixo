@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixo · Digital Catalyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Digital Catalyst logo colours only, on white:
+   teal #00A2A7 (actions), green #70BE49 (done / after), orange #F7963E (needs a human),
+   red #EE323B (high priority / before), grey #404040 (text). */
+:root{--ink:#404040;--mute:#6f6f6f;--line:#e6e6e6;--teal:#00A2A7;--green:#70BE49;--orange:#F7963E;--red:#EE323B;
+--tealsoft:#e6f6f6;--redsoft:#fdeced;--greensoft:#eef7e8;--orangesoft:#fef3e8;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;margin:0;line-height:1.15;font-weight:600;color:var(--ink)}
+button{font:600 16px/1 Inter,system-ui,sans-serif;border:0;border-radius:10px;padding:0 20px;min-height:46px;cursor:pointer;background:var(--teal);color:#fff;transition:transform .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.link{background:transparent;color:var(--teal);padding:0 10px;min-height:40px}
+button.no{background:#fff;color:var(--mute);border:1px solid var(--line)}
+button.outline{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid rgba(0,162,167,.35);outline-offset:2px}
+input,select,textarea{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--mute)}
+.hide{display:none!important}
+
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.stripe{height:4px;background:linear-gradient(90deg,var(--teal) 0 25%,var(--green) 25% 50%,var(--orange) 50% 75%,var(--red) 75%)}
+.bar{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo img{display:block;height:52px;width:auto}
+
+.hero{text-align:center;padding:48px 20px 30px}
+.hero h1{font-size:clamp(40px,7vw,52px);letter-spacing:-1px}
+.hero h1 span{color:var(--teal)}
+.hero p{margin:8px 0 0;font-size:18px;color:var(--mute)}
+.steps{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line)}
+.steps b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line);color:var(--mute)}
+.steps .done b{background:var(--green);color:#fff}
+.steps .now{color:var(--teal);border-color:var(--teal)}.steps .now b{background:var(--teal);color:#fff}
+
+main{max-width:860px;margin:0 auto;padding:0 20px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h2{font-size:20px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.head{display:flex;align-items:center;gap:14px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:600 16px Poppins,sans-serif}
+.num.ok{background:var(--green)}
+.grow{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.drop b{color:var(--ink)}
+.drop.over{border-color:var(--teal);background:var(--tealsoft)}
+.drop.has{border-style:solid;border-color:var(--teal);background:var(--tealsoft);color:var(--ink)}
+.go{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--red);font-weight:500}
+
+.working{display:flex;align-items:center;gap:14px}
+.spin{flex:none;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:14px}
+.log{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--mute);max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:8px;background:#fafafa;border-radius:8px;padding:10px}
+
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.rhead h2{font-size:26px}
+.summary{color:var(--mute);font-size:15px;white-space:pre-wrap;margin:10px 0 4px}
+.fix{border-top:1px solid var(--line);padding:18px 0}
+.row{display:flex;align-items:flex-start;gap:14px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--teal)}
+.dot.critical,.dot.high{background:var(--red)}.dot.medium{background:var(--orange)}.dot.low{background:var(--teal)}
+.fix h3{font:600 16px/1.35 Inter,sans-serif}
+.where{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.where button.link{font-size:14px;min-height:32px}
+.btns{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap}
+.state{font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.state.applied{background:var(--greensoft);color:var(--ink);border-color:var(--green)}
+.state.applied::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:1px}
+.state.failed{background:var(--redsoft);color:var(--red);border-color:var(--red)}
+.fix.rejected h3{color:var(--mute);text-decoration:line-through}
+.more{margin:12px 0 0 24px}
+.more p{margin:0 0 8px;font-size:14px}
+.more b{font-weight:600}
+.diff{margin:0;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:360px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:8px 0}
+.diff span{display:block;padding:0 12px;white-space:pre;min-height:1.6em}
+.diff .del{background:var(--redsoft);border-left:4px solid var(--red)}
+.diff .add{background:var(--greensoft);border-left:4px solid var(--green)}
+.diff .hunk{color:var(--teal)}
+.diff .ctx{border-left:4px solid transparent}
+.ferr{color:var(--red);font-size:14px;margin-top:8px}
+
+.human{border-left:5px solid var(--orange)}
+.human h2{font-size:18px;margin-bottom:8px}
+.human ul{margin:0;padding-left:20px}
+.human li{margin:8px 0}
+.human li span{color:var(--mute)}
+
+footer{text-align:center;color:var(--mute);font-size:14px;padding:6px 20px 44px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .hero{padding:32px 16px 22px}.card{padding:18px}
+ .grid,.two{grid-template-columns:minmax(0,1fr)}
+ .fix .row{flex-wrap:wrap}.btns{width:100%;padding-left:24px}.btns button{flex:1}
+ .more{margin-left:0}.logo img{height:44px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}.spin{animation-duration:3s}}
+</style></head><body><div class="stripe"></div><header class="hero"><h1>Fixo <span>2.0</span></h1><p>Digital Catalyst · Local website correction</p></header><main>
+<section class="card"><h2>1. Upload website project</h2><label>ZIP or individual files</label><input id="files" type="file" multiple><label>Or select a folder</label><input id="folder" type="file" webkitdirectory multiple><div class="go"><button id="upload">Upload project</button><button class="no" id="clear">Delete project</button></div><p id="inventory" class="sub"></p></section>
+<section class="card"><h2>2. Audit instructions</h2><label>HTML pages to analyse (select multiple)</label><select id="pages" multiple size="6"></select><label>Audit PDF (optional)</label><input id="pdf" type="file" accept="application/pdf"><label>Audit text or instructions</label><textarea id="audit"></textarea><label><input id="consent" type="checkbox" style="width:auto;min-height:0"> I authorize sending selected page text and audit instructions to Gemini.</label><button id="analyse">Analyse selected pages</button><p class="sub">Automatic changes: HTML title and description. Other findings are manual review notes. Other project files are preserved.</p></section>
+<section class="card"><h2>3. Review changes</h2><div id="results"></div></section><section class="card"><h2>4. Download</h2><div class="go" id="downloads"></div></section><p id="status" role="status"></p></main>
+<script>
+const $=id=>document.getElementById(id);let key=null;const buttons=[$('upload'),$('clear'),$('analyse')];
+async function api(url,opts={}){let r=await fetch(url,{...opts,headers:{'X-Fixo-Request':'1',...(opts.headers||{})}});if(!r.ok){let t=await r.text();try{t=JSON.parse(t).detail}catch{}throw Error(typeof t==='string'?t:JSON.stringify(t))}return r.json()}
+async function run(fn){buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){$('status').textContent=e.message}finally{buttons.forEach(b=>b.disabled=false)}}
+$('upload').onclick=()=>run(async()=>{if(key)throw Error('Delete the current project before uploading another.');let fd=new FormData();let fs=[...$('files').files,...$('folder').files];for(let f of fs)fd.append('files',f,f.webkitRelativePath||f.name);let j=await api('/api/upload',{method:'POST',body:fd});key=j.id;$('inventory').textContent=j.files.length+' files uploaded; '+j.eligible.length+' eligible HTML pages.';$('pages').replaceChildren(...j.eligible.map(p=>new Option(p,p)));$('downloads').replaceChildren();for(let m of ['original','complete','modified','report']){let a=document.createElement('a');a.href='/api/download/'+key+'/'+m;a.textContent='Download '+m;a.style.color='#00898d';$('downloads').append(a)}$('status').textContent='Project ready.'});
+$('clear').onclick=()=>run(async()=>{if(key)await api('/api/project/'+key,{method:'DELETE'});key=null;for(let id of ['pages','results','downloads'])$(id).replaceChildren();$('inventory').textContent='';$('status').textContent='Project deleted.'});
+$('analyse').onclick=()=>run(async()=>{if(!key)throw Error('Upload project first.');let paths=[...$('pages').selectedOptions].map(o=>o.value);if(!paths.length)throw Error('Select HTML pages.');if(!$('consent').checked)throw Error('Consent required.');for(let p of paths){$('status').textContent='Analysing '+p;let fd=new FormData();fd.append('path',p);fd.append('text',$('audit').value);fd.append('consent','yes');if($('pdf').files[0])fd.append('pdf',$('pdf').files[0]);try{let r=await api('/api/analyse/'+key,{method:'POST',body:fd});render(r)}catch(e){render({path:p,status:'error',notes:[e.message],diff:''})}}$('status').textContent='Analysis finished. Review results before downloading.'});
+const rows=new Map();function render(r){let box=document.createElement('section');box.className='card';let h=document.createElement('h3');h.textContent=r.path;box.append(h);let st=document.createElement('p');st.textContent=r.status;box.append(st);let pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px';pre.textContent=r.diff||'No proposed code change';box.append(pre);for(let n of r.notes){let p=document.createElement('p');p.textContent=n;box.append(p)}if(r.status==='pending'){for(let s of ['approved','rejected','pending']){let b=document.createElement('button');b.textContent=s==='pending'?'Undo decision':s==='approved'?'Approve':'Reject';b.className=s==='approved'?'':'no';b.style.margin='4px';b.onclick=async()=>{b.disabled=true;try{let j=await api('/api/decision/'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:r.path,status:s})});st.textContent=j.status}catch(e){$('status').textContent=e.message}finally{b.disabled=false}};box.append(b)}}if(rows.get(r.path)?.isConnected)rows.get(r.path).replaceWith(box);else $('results').append(box);rows.set(r.path,box)}
+</script></body></html>

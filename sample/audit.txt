@@ -1,0 +1,6 @@
+SEO Audit: acmegardentools.example
+
+1. [High] Homepage title is just "Home" - not descriptive and too short.
+2. [High] Homepage has no meta description.
+3. [Medium] Image /img/shovel.jpg on the homepage is missing alt text.
+4. [Low] Backlink profile is thin (off-page; needs outreach).
