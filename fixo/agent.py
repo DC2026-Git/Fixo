@@ -5,7 +5,7 @@ import httpx
 MODEL = 'gemini-3.1-flash-lite'
 
 def recommend(context, audit):
-    key = 'AQ.Ab8RN6LnGQ6mmiZlvHWHyUefuhelJS7IskHuNvNSH82OM2kFZg'
+    key = 'AQ.Ab8RN6Luo3hZkqYEFr-Yed1jhowR57i_Jb0XZmc_Da1xzz33Ag'
     if not key:
         raise ValueError('Set GEMINI_API_KEY in your environment.')
     model = 'gemini-3.5-flash-lite'
