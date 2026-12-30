@@ -12,7 +12,7 @@ STATIC=Path(__file__).parent/'static'
 
 @app.middleware('http')
 async def protect(request: Request, call_next):
-    expected=os.getenv('FIXO_PASSWORD','')
+    expected = 'Fixo@2026'
     if not expected: return Response('Configure FIXO_PASSWORD',503)
     try:
         h=request.headers.get('authorization','')
