@@ -57,6 +57,22 @@ main{max-width:860px;margin:0 auto;padding:0 20px 40px}
 .drop b{color:var(--ink)}
 .drop.over{border-color:var(--teal);background:var(--tealsoft)}
 .drop.has{border-style:solid;border-color:var(--teal);background:var(--tealsoft);color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px;border:0;padding:0}
+.pick label,.scope label{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.pick label small,.scope label small{display:block;font-size:13px;line-height:1.45;margin-top:2px}
+.pick input,.scope input{width:auto;min-height:0;flex:none;margin:4px 0 0;accent-color:var(--teal)}
+.pick label:has(input:checked),.scope label:has(input:checked){border-color:var(--teal);background:var(--tealsoft)}
+.scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;padding:0;margin:18px 0 0}
+.scope legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
+.plan h3.area{font:600 16px Poppins,sans-serif;margin:22px 0 2px}
+.plan ol{margin:6px 0 10px;padding-left:20px;font-size:14px}
+.draft{margin:6px 0 10px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px;font:14px/1.6 Inter,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.fix.done h3{color:var(--mute);text-decoration:line-through}
+.src a{color:var(--teal);overflow-wrap:anywhere}
+.warn{background:var(--orangesoft);border:1px solid var(--orange);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.safe{font-style:normal;font-size:12px;background:var(--greensoft);border:1px solid var(--green);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.mid{justify-content:center}
+#sitedrop{cursor:default}
 .go{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
 .err{color:var(--red);font-weight:500}
 
@@ -100,27 +116,138 @@ summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:14px}
 .human li{margin:8px 0}
 .human li span{color:var(--mute)}
 
+.risk{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--orangesoft);border-left:4px solid var(--orange);font-size:14px}
+.risk ul{margin:4px 0 0;padding-left:18px}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--orangesoft);border:1px solid var(--orange);border-radius:99px;padding:1px 9px;margin-left:6px}
+.banner{background:var(--tealsoft);border:1px solid var(--teal);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.check{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;margin-top:14px}
+.check input{width:auto;min-height:0;flex:none}
+.adv summary{font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:6px 20px 44px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
  .hero{padding:32px 16px 22px}.card{padding:18px}
- .grid,.two{grid-template-columns:minmax(0,1fr)}
+ .grid,.two,.pick,.scope{grid-template-columns:minmax(0,1fr)}
  .fix .row{flex-wrap:wrap}.btns{width:100%;padding-left:24px}.btns button{flex:1}
  .more{margin-left:0}.logo img{height:44px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}.spin{animation-duration:3s}}
-</style></head><body><div class="stripe"></div><header class="hero"><h1>Fixo <span>2.0</span></h1><p>Digital Catalyst · Local website correction</p></header><main>
-<section class="card"><h2>1. Upload website project</h2><label>ZIP or individual files</label><input id="files" type="file" multiple><label>Or select a folder</label><input id="folder" type="file" webkitdirectory multiple><div class="go"><button id="upload">Upload project</button><button class="no" id="clear">Delete project</button></div><p id="inventory" class="sub"></p></section>
-<section class="card"><h2>2. Audit instructions</h2><label>HTML, PHP, JSX or TSX files to analyse (select multiple)</label><select id="pages" multiple size="6"></select><label>Audit PDF (optional)</label><input id="pdf" type="file" accept="application/pdf"><label>Audit text or instructions</label><textarea id="audit"></textarea><label><input id="consent" type="checkbox" style="width:auto;min-height:0"> I authorize sending selected page text or source excerpts and audit instructions to Gemini. Avoid files containing secrets.</label><button id="analyse">Analyse selected pages</button><p class="sub">HTML titles and descriptions can be proposed automatically. For PHP and React, review the recommendations and edit source manually below. Other project files are preserved.</p></section>
-<section class="card"><h2>3. Edit source (optional)</h2><p class="sub">Select one file above, then load and edit it. Review the diff and approve it before downloading. Re-analysis resets that file to its original content.</p><button id="loadsource">Load selected file</button><label for="source">Source code</label><textarea id="source" style="min-height:320px;font-family:monospace;white-space:pre" spellcheck="false"></textarea><button id="proposesource">Preview edited source</button><p id="sourcepath" class="sub"></p></section><section class="card"><h2>4. Review changes</h2><div id="results"></div></section><section class="card"><h2>5. Download</h2><div class="go" id="downloads"></div></section><p id="status" role="status"></p></main>
-<script>
-const $=id=>document.getElementById(id);let key=null;const buttons=[$('upload'),$('clear'),$('analyse')];
-async function api(url,opts={}){let r=await fetch(url,{...opts,headers:{'X-Fixo-Request':'1',...(opts.headers||{})}});if(!r.ok){let t=await r.text();try{t=JSON.parse(t).detail}catch{}throw Error(typeof t==='string'?t:JSON.stringify(t))}return r.json()}
-async function run(fn){buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){$('status').textContent=e.message}finally{buttons.forEach(b=>b.disabled=false)}}
-$('upload').onclick=()=>run(async()=>{if(key)throw Error('Delete the current project before uploading another.');let fd=new FormData();let fs=[...$('files').files,...$('folder').files];for(let f of fs)fd.append('files',f,f.webkitRelativePath||f.name);let j=await api('/api/upload',{method:'POST',body:fd});key=j.id;$('inventory').textContent=j.files.length+' files uploaded; '+j.eligible.length+' eligible source files.';$('pages').replaceChildren(...j.eligible.map(p=>new Option(p,p)));$('downloads').replaceChildren();for(let m of ['original','complete','modified','report']){let a=document.createElement('a');a.href='/api/download/'+key+'/'+m;a.textContent='Download '+m;a.style.color='#00898d';$('downloads').append(a)}$('status').textContent='Project ready.'});
-$('clear').onclick=()=>run(async()=>{if(key)await api('/api/project/'+key,{method:'DELETE'});key=null;editingPath=null;$('source').value='';$('sourcepath').textContent='';for(let id of ['pages','results','downloads'])$(id).replaceChildren();$('inventory').textContent='';$('status').textContent='Project deleted.'});
-$('analyse').onclick=()=>run(async()=>{if(!key)throw Error('Upload project first.');let paths=[...$('pages').selectedOptions].map(o=>o.value);if(!paths.length)throw Error('Select source files.');if(!$('consent').checked)throw Error('Consent required.');for(let p of paths){$('status').textContent='Analysing '+p;let fd=new FormData();fd.append('path',p);fd.append('text',$('audit').value);fd.append('consent','yes');if($('pdf').files[0])fd.append('pdf',$('pdf').files[0]);try{let r=await api('/api/analyse/'+key,{method:'POST',body:fd});render(r)}catch(e){render({path:p,status:'error',notes:[e.message],diff:''})}}$('status').textContent='Analysis finished. Review results before downloading.'});
-let editingPath=null;
-$('loadsource').onclick=()=>run(async()=>{if(!key)throw Error('Upload a project first.');let selected=[...$('pages').selectedOptions];if(selected.length!==1)throw Error('Select exactly one file to edit.');let r=await api('/api/source/'+key+'?path='+encodeURIComponent(selected[0].value));editingPath=r.path;$('source').value=r.source;$('sourcepath').textContent='Editing: '+r.path});
-$('proposesource').onclick=()=>run(async()=>{if(!key||!editingPath)throw Error('Load a file first.');let r=await api('/api/source/'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:editingPath,source:$('source').value})});render(r);$('status').textContent='Preview ready. Review and approve the diff before downloading.'});
-const rows=new Map();function render(r){let box=document.createElement('section');box.className='card';let h=document.createElement('h3');h.textContent=r.path;box.append(h);let st=document.createElement('p');st.textContent=r.status;box.append(st);let pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px';pre.textContent=r.diff||'No proposed code change';box.append(pre);for(let n of r.notes){let p=document.createElement('p');p.textContent=n;box.append(p)}if(r.status==='pending'){for(let s of ['approved','rejected','pending']){let b=document.createElement('button');b.textContent=s==='pending'?'Undo decision':s==='approved'?'Approve':'Reject';b.className=s==='approved'?'':'no';b.style.margin='4px';b.onclick=async()=>{b.disabled=true;try{let j=await api('/api/decision/'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:r.path,status:s})});st.textContent=j.status}catch(e){$('status').textContent=e.message}finally{b.disabled=false}};box.append(b)}}if(rows.get(r.path)?.isConnected)rows.get(r.path).replaceWith(box);else $('results').append(box);rows.set(r.path,box)}
-</script></body></html>
+</style>
+</head>
+<body>
+<header class="top"><div class="stripe"></div><div class="bar">
+  <a class="logo" href="https://digitalcatalyst.in/" target="_blank" rel="noopener" aria-label="Digital Catalyst"><img src="data:image/webp;base64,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" alt="Digital Catalyst, augmenting growth" width="122" height="52"></a>
+  <div class="who"><span id="whoami"></span><button id="again" class="outline">New audit</button><button id="signout" class="link hide">Sign out</button></div>
+</div></header>
+
+<section class="hero">
+  <h1>Fix<span>o</span></h1>
+  <p>From audit to fix, with your approval.</p>
+  <div class="steps" id="steps"></div>
+</section>
+
+<main>
+  <div id="robanner" class="banner hide">Preview-only mode: Fixo will show the fixes it would make, but cannot change the site.</div>
+  <!-- Steps 1 and 2: the form -->
+  <form id="form" autocomplete="off">
+    <section class="card">
+      <div class="head"><div class="num">1</div><div class="grow"><h2>Connect your site</h2>
+        <p class="sub">Works with any technology: HTML, PHP, WordPress, Laravel, React, Next.js, Vue, Angular, Shopify and more.</p></div></div>
+      <label for="website">Website address</label><input id="website" type="text" inputmode="url" placeholder="https://www.example.com">
+      <fieldset class="pick" id="source"><legend class="hide">Where is the code?</legend>
+        <label><input type="radio" name="source" value="zip" checked><span>Files from your computer <em class="safe">Most secure</em><small>Any site. No hosting login needed. You download the fixed files.</small></span></label>
+        <label><input type="radio" name="source" value="server"><span>Hosting login<small>PHP, WordPress and HTML sites. Fixes go straight to the site.</small></span></label>
+        <label><input type="radio" name="source" value="url"><span>Website address only<small>No code. You get a plan with ready-to-use text.</small></span></label>
+      </fieldset>
+      <div id="zipfields"><label>Website files <small>(a folder, several files or a ZIP)</small></label>
+        <div id="sitedrop" class="drop"><div id="sitepicked"><b>Drop the website folder, files or ZIP here</b></div>
+          <div class="tools mid"><button type="button" id="pickfolder" class="outline">Choose folder</button><button type="button" id="pickfiles" class="outline">Choose files or ZIP</button></div></div>
+        <input id="sitefolder" type="file" webkitdirectory class="hide"><input id="sitefiles" type="file" multiple class="hide">
+        <p class="sub">Choosing the whole folder gives the best fixes, because Fixo can see shared headers and templates. From a folder or loose files, images, password files and node_modules stay on your computer.</p></div>
+      <div id="localrow" class="hide">
+        <label><input type="checkbox" id="uselocal" style="width:auto;min-height:0;margin-right:8px">Use a folder on this computer instead</label>
+        <input id="project" type="text" placeholder="/path/to/your/website" class="hide">
+      </div>
+      <p class="sub" id="loginnote">Use the cPanel or hPanel FTP / SFTP login. It is used for this audit only and never saved.</p>
+      <div id="remotefields" class="grid">
+        <div><label for="protocol">Connection type</label>
+          <select id="protocol"><option value="sftp">SFTP (recommended)</option><option value="ftps">FTPS (encrypted FTP)</option></select></div>
+        <div><label for="host">Server address</label><input id="host" type="text" placeholder="ftp.example.com"></div>
+        <div><label for="port">Port <small>(blank = default)</small></label><input id="port" type="text" inputmode="numeric" placeholder="22 / 21"></div>
+        <div><label for="user">Username</label><input id="user" type="text" autocomplete="off"></div>
+        <div><label for="password">Password</label><input id="password" type="password" autocomplete="new-password"></div>
+        <div><label for="root">Site folder</label><input id="root" type="text" value="/" placeholder="/public_html"></div>
+      </div>
+      <details class="adv" id="advanced"><summary>Extra security (optional)</summary>
+        <label for="hostkey">SFTP server fingerprint <small>(from your host; Fixo refuses to connect if it doesn't match)</small></label>
+        <input id="hostkey" type="text" placeholder="SHA256:..." autocomplete="off" spellcheck="false">
+      </details>
+      <label class="check" id="dryrow"><input type="checkbox" id="dryrun"> Preview only: show the fixes but don't allow any change to the site</label>
+    </section>
+
+    <section class="card">
+      <div class="head"><div class="num">2</div><div class="grow"><h2>Give Fixo the audit</h2>
+        <p class="sub">Use any one of these, or combine them. No audit? Leave this empty: Fixo can review uploaded files or the public page you provide.</p></div></div>
+      <label>Audit files <small>(PDF, CSV or text, for example a Semrush export or backlink list)</small></label>
+      <div id="drop" class="drop" tabindex="0" role="button"><b>Drop the audit files here</b> or click to choose</div>
+      <input id="pdf" type="file" multiple accept=".pdf,.csv,.tsv,.txt,.md,.json,.xml,.html,.htm" class="hide">
+      <div class="two">
+        <div><label for="text">Or paste audit text</label><textarea id="text" placeholder="Paste findings from Semrush, Ahrefs, Screaming Frog…"></textarea></div>
+        <div><label for="instr">Or tell Fixo in plain English</label><textarea id="instr" placeholder="e.g. Add a meta description to the pricing page."></textarea></div>
+      </div>
+      <fieldset class="scope" id="scope"><legend>What should Fixo work on?</legend>
+        <label><input type="checkbox" value="technical" checked><span>Technical SEO<small>Titles, tags, schema, sitemaps, links and speed, fixed in the code</small></span></label>
+        <label><input type="checkbox" value="content" checked><span>Content and on-page<small>Search intent, refreshes, topic clusters, E-E-A-T, internal links, readability</small></span></label>
+        <label><input type="checkbox" value="offpage" checked><span>Authority (off-page)<small>Digital PR, unlinked mentions, toxic links, community</small></span></label>
+        <label><input type="checkbox" value="local" checked><span>Local and entity<small>Google Business Profile, matching name, address and phone in directories</small></span></label>
+      </fieldset>
+      <div id="factsrow"><label for="facts">Business facts Fixo may use <small>(it never makes these up)</small></label>
+        <textarea id="facts" placeholder="Exact business name, address, phone and hours. Author names and real credentials. Awards, client results, target cities, main competitors."></textarea>
+        <label class="check" id="webrow"><input type="checkbox" id="web" checked> Let Gemini check the public page at the website address above. It does not crawl the whole site or search the web.</label></div>
+      <div class="go"><button id="go" type="submit">Find the fixes</button><span id="formerr" class="err"></span></div>
+    </section>
+  </form>
+
+  <!-- Done steps, folded to one line each -->
+  <div id="donesteps" class="hide">
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="connline" style="font-size:16px"></h2><p class="sub" id="connsub">Login kept for this audit only</p></div></div></section>
+    <section class="card"><div class="head"><div class="num ok">✓</div><div class="grow"><h2 id="audline" style="font-size:16px"></h2><p class="sub" id="audsub"></p></div></div></section>
+  </div>
+
+  <div id="warning" class="warn hide" role="status"></div>
+
+  <!-- Working -->
+  <section id="progress" class="card hide">
+    <div class="working"><div id="spin" class="spin"></div><div class="grow"><h2 id="statustext" style="font-size:18px">Working…</h2><p class="sub" id="statussub"></p></div></div>
+    <details><summary>Show details</summary><div id="log" class="log"></div></details>
+  </section>
+
+  <!-- Step 3 -->
+  <section id="results" class="card hide">
+    <div class="rhead">
+      <div><h2 id="counts"></h2><p class="sub" id="resultsub">Nothing changes on the live site until you say Yes. Undo takes the change back.</p></div>
+      <button id="approveall">Yes to all low-risk fixes</button>
+    </div>
+    <p id="summary" class="summary"></p>
+    <p id="bulknote" class="sub"></p>
+    <div id="fixes"></div>
+    <div class="tools"><button id="fixed" class="hide">Download fixed files</button><button id="backup" class="outline">Download backup of changed files</button></div>
+    <details><summary>Change history</summary><div id="history" class="log"></div></details>
+  </section>
+
+  <section id="plan" class="card plan hide">
+    <div class="rhead"><div><h2 id="plancount"></h2><p class="sub">Work outside the code. Fixo prepares it; a person checks the facts, then publishes or sends it.</p></div>
+      <button id="plandl" class="outline">Download plan</button></div>
+    <p id="plansummary" class="summary"></p>
+    <div id="actions"></div>
+  </section>
+
+  <section id="notes" class="card human hide"></section>
+</main>
+
+<footer>Fixo by Digital Catalyst · nothing changes without your Yes, and nothing is ever sent or published for you. Every change is backed up first, logged, and can be undone.</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

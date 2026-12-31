@@ -1,18 +1,25 @@
-# Fixo 2.0 — local project uploads
+# Fixo — Gemini test build
 
-Python 3.10+ required. No FTP or SFTP. Run on a trusted local computer, one process only.
+This experimental version uses GEMINI_API_KEY, not Anthropic credentials. It keeps the existing proposal and approval workflow. Website-address-only mode checks the single public URL entered using Gemini URL context, then prepares a plan. It does not crawl the full site, run Google Search, or check backlinks or rankings. Google must confirm URL retrieval or the job stops. Hosting login exists in the inherited code but has not been tested in this conversion; use uploaded files and a staging copy.
 
-Windows PowerShell:
+## Windows CMD
+Extract the ZIP, open the fixo folder, type cmd in the address bar, then run:
+
+```cmd
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+set "GEMINI_API_KEY=YOUR_NEW_GOOGLE_AI_STUDIO_KEY"
+python -m fixo --project sample/site
 ```
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:FIXO_PASSWORD = 'choose-a-strong-password'
-$env:GEMINI_API_KEY = 'your-new-key'
-.\.venv\Scripts\python.exe -m fixo
-```
-Open http://127.0.0.1:8787 and enter any username and your configured password. For Linux/macOS use `python3 -m venv .venv`, `.venv/bin/pip install -r requirements.txt`, `export FIXO_PASSWORD=...`, `export GEMINI_API_KEY=...`, `.venv/bin/python -m fixo`.
-Set FIXO_GEMINI_MODEL if the inherited default model is unavailable in your account.
+Open http://127.0.0.1:8787 and upload sample/audit.txt. Stop with Ctrl+C. On later launches activate .venv and set the key again. Do not share the key. Default model: gemini-2.5-flash. If unavailable to your project, run `set "FIXO_MODEL=YOUR_AVAILABLE_MODEL"` before startup. Model access, quotas and billing depend on your Google project.
 
-Upload ZIP, files or folder; select HTML, PHP, JSX or TSX files; enter audit text or PDF (1 MB, 10 pages); authorize Gemini; review each diff; approve/reject/undo; download complete, modified-only, original ZIP or JSON report. Each analysis starts from original bytes and resets that page's approval. No uploaded code is executed. All other file types are preserved unchanged. UTF-8 HTML title and meta description edits are automated. PHP, JSX and TSX source files receive SEO analysis and manual editing with diff review and approval; automatic source rewrites are deliberately disabled for these formats. The model sees up to the first 15,000 characters of each selected non-HTML source file; large or shared projects may require additional manual review. The editor may normalize line endings. Always test edited PHP and React files in your own project before deployment. No framework builds, WordPress database changes, visual verification, or full-site crawling. Maximum 50 MB expanded project, 3000 files, 120 KB per HTML page, three projects per process. Projects are in memory and disappear on restart; delete projects when done. Download before refreshing. Avoid uploading secrets, dependencies and build caches. Original sample environment contained credential-like values; rotate them if real. No credentials included here. Not intended for Vercel or public multi-user deployment; no persistent storage or individual user isolation.
+This is not a production-ready deployment. Google receives selected site code and audit content for processing. Download a backup and review every change. AI can produce incorrect changes. External API access and live hosting have not been tested. See SECURITY.md.
 
-Tests: `python -m unittest discover -s tests -v`.
+Tests: `python -m pip install -r requirements-dev.txt` then `python -m pytest tests`. Original Claude-specific tests remain as regression tests for the preserved legacy loop, not proof of real Gemini connectivity.
+
+## Validation results
+The five Gemini-specific simulated tests passed and local /healthz returned 200. The full inherited suite had 137 passes and 16 failures: legacy tests mock the Claude client and/or require the original Claude web research. They have not been adapted, so approval/hosting flows are not fully regression-verified in this conversion. A real Gemini request was not tested.
+
+## Website address only
+Enter a public URL, select Website address only, leave the public-page check enabled, select content, off-page or local, then run the audit. Only that URL is checked; verify recommendations yourself. An address alone does not provide source code or support automatic fixes.
